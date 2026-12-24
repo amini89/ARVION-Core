@@ -20,7 +20,7 @@ This document describes the current **proposed** ARVION monetary design. It is a
 
 ## Integer subsidy schedule
 
-The current prototype now includes a deterministic monetary helper in `include/arvion/consensus/monetary.hpp`. Block heights are zero-based. The first 210,000 blocks receive 45 ARV each; the subsidy is halved at heights 210,000, 420,000, and every subsequent 210,000-block boundary.
+The current prototype includes deterministic monetary helpers in `include/arvion/consensus/monetary.hpp`. Block heights are zero-based. The first 210,000 blocks receive 45 ARV each; the subsidy is halved at heights 210,000, 420,000, and every subsequent 210,000-block boundary.
 
 All amounts are represented as integer atomic units (1 ARV = 100,000,000 units). Each halving rounds down to the nearest atomic unit. This avoids floating-point arithmetic and prevents rounding upward from creating excess supply.
 
@@ -46,4 +46,4 @@ ARVION has no verified exchange listing, market price, liquidity, or operating h
 
 The monetary policy should be versioned, reviewed publicly, and tested before any public testnet. Any change to supply, subsidy, halving, or founder allocation must be documented with rationale and consensus test vectors.
 
-See [the project README](../README.md), [development changelog](../CHANGELOG.md), and [public-testnet roadmap](https://github.com/amini89/ARVION-Core/issues/4).
+See [the project README](../README.md), [block header format](BLOCK_FORMAT.md), [development changelog](../CHANGELOG.md), and [public-testnet roadmap](https://github.com/amini89/ARVION-Core/issues/4).
