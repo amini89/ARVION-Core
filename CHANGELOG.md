@@ -2,6 +2,18 @@
 
 All notable project changes are documented here.
 
+## [0.9.0] - 2026-12-24
+
+### Added
+- Bounded `PeerNetwork` that owns up to 64 established TCP peer sockets.
+- Per-peer framed send/receive, broadcast, endpoint listing, and removal.
+- Configurable socket I/O timeout applied when a connection joins the manager.
+- Three-peer loopback integration test.
+
+### Limitations
+- Synchronous manager; no background event loop, peer discovery, authentication, heartbeat scheduling, or automatic reconnect.
+- DNS, connect, and accept operations remain without deadlines.
+
 ## [0.8.0] - 2026-12-24
 
 ### Added
