@@ -49,6 +49,7 @@ The default `main` branch contains early C++20 P2P framing, peer registry, mempo
 - [Protocol draft](docs/P2P_PROTOCOL.md).
 - [Tokenomics and integer issuance rules](docs/TOKENOMICS.md).
 - [Block header format draft](docs/BLOCK_FORMAT.md).
+- [Merkle tree format draft](docs/MERKLE_TREE.md).
 - [Transaction format draft](docs/TRANSACTION_FORMAT.md).
 - [Changelog](CHANGELOG.md).
 
@@ -61,6 +62,8 @@ The default `main` branch contains early C++20 P2P framing, peer registry, mempo
 - Peer session tracking and caller-driven PING/PONG heartbeat coordination with timeout removal.
 - Fixed-point ARV subsidy and cumulative issuance helpers; not yet integrated into block validation.
 - Canonical 96-byte block-header serialization and structural checks; not yet connected to block hashing or proof-of-work.
+- Canonical transaction serialization and SHA256d transaction IDs; not yet integrated with UTXO validation or block bodies.
+- Deterministic SHA256d Merkle-root construction; not yet integrated with block validation.
 - Draft transaction serialization, strict decoding, and SHA256d transaction IDs on the v0.13 branch; not yet integrated with the mempool, block bodies, or Merkle tree.
 - Ubuntu and Windows GitHub Actions build/test workflow.
 
@@ -69,7 +72,7 @@ The default `main` branch contains early C++20 P2P framing, peer registry, mempo
 - Production Proof-of-Work consensus or KAWPOW verification/mining.
 - Block identifier hashing, target validation, or difficulty adjustment.
 - Transaction signature/script validation, UTXO state, double-spend prevention, fee checks, and coinbase validation.
-- Genesis block, Merkle-tree construction, full block validation, chain selection, or reorganization handling.
+- Genesis block, full block validation, chain selection, or reorganization handling.
 - Persistent blockchain storage and network synchronization.
 - Production transaction validation, wallet, or private-key management.
 - Authenticated/encrypted peer networking and public peer discovery.
