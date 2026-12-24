@@ -43,7 +43,7 @@ See [ARVION vs. Bitcoin](docs/ARVION_VS_BITCOIN.md) for a factual design compari
 
 ## Development status
 
-The default `main` branch contains early C++20 P2P framing, peer registry, mempool scaffolding, cross-platform TCP transport, and caller-driven peer heartbeat coordination. The v0.10 networking work has been merged in [pull request #6](https://github.com/amini89/ARVION-Core/pull/6). The v0.11 monetary schedule has been merged in [pull request #9](https://github.com/amini89/ARVION-Core/pull/9). The v0.12 block-header format has been merged. The v0.13 transaction serialization and transaction-ID implementation has been merged. The v0.14 Merkle-tree module is under review. The v0.15 UTXO accounting module is in development.
+The default `main` branch contains early C++20 P2P framing, peer registry, mempool scaffolding, cross-platform TCP transport, and caller-driven peer heartbeat coordination. The v0.10 networking work has been merged in [pull request #6](https://github.com/amini89/ARVION-Core/pull/6). The v0.11 monetary schedule has been merged in [pull request #9](https://github.com/amini89/ARVION-Core/pull/9). The v0.12 block-header format has been merged. The v0.13 transaction serialization and transaction-ID implementation has been merged. The v0.14 Merkle-tree module is under review. The v0.15 in-memory UTXO accounting module is in development.
 
 - [Project roadmap and public-testnet prerequisites](https://github.com/amini89/ARVION-Core/issues/4).
 - [Protocol draft](docs/P2P_PROTOCOL.md).
@@ -52,6 +52,7 @@ The default `main` branch contains early C++20 P2P framing, peer registry, mempo
 - [Merkle tree format draft](docs/MERKLE_TREE.md).
 - [UTXO accounting draft](docs/UTXO_ACCOUNTING.md).
 - [Merkle tree format draft](docs/MERKLE_TREE.md).
+- [UTXO accounting draft](docs/UTXO_ACCOUNTING.md).
 - [Transaction format draft](docs/TRANSACTION_FORMAT.md).
 - [Changelog](CHANGELOG.md).
 
@@ -72,7 +73,7 @@ The default `main` branch contains early C++20 P2P framing, peer registry, mempo
 
 - Production Proof-of-Work consensus or KAWPOW verification/mining.
 - Block identifier hashing, target validation, or difficulty adjustment.
-- Transaction signature/script validation, UTXO state, double-spend prevention, fee checks, and coinbase validation.
+- Transaction signature/script validation, full consensus-level double-spend checks, and coinbase validation. In-memory UTXO accounting is experimental and not yet integrated with block validation.
 - Genesis block, full block validation, chain selection, or reorganization handling.
 - Persistent blockchain storage and network synchronization.
 - Production transaction validation, wallet, or private-key management.
