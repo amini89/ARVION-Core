@@ -11,14 +11,12 @@ namespace arvion::chain {
 using Hash256 = std::array<std::uint8_t, 32>;
 
 inline constexpr std::uint32_t kBlockHeaderVersion = 1;
-inline constexpr std::size_t kBlockHeaderSize = 96;
+inline constexpr std::size_t kBlockHeaderSize = 128;
 
-// Canonical v0.12 header layout (all integers little-endian):
+// Canonical v0.23 header layout (all integers little-endian):
 // version[4] | height[8] | timestamp[8] | previous_hash[32] |
-// merkle_root[32] | nonce[8] | compact_target[4] = 96 bytes.
-//
-// compact_target is reserved for a future, fully specified difficulty format.
-// No proof-of-work or block-ID hash is computed by this data-format module.
+// merkle_root[32] | nonce[8] | compact_target[4] | mix_hash[32] = 128 bytes.
+// The compact target encoding and KAWPOW proof verification are specified later.
 struct BlockHeader {
     std::uint32_t version{kBlockHeaderVersion};
     std::uint64_t height{0};
@@ -27,6 +25,7 @@ struct BlockHeader {
     Hash256 merkle_root{};
     std::uint64_t nonce{0};
     std::uint32_t compact_target{0};
+    Hash256 mix_hash{};
 };
 
 enum class HeaderValidationError {
