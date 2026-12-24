@@ -2,6 +2,18 @@
 
 All notable project changes are documented here.
 
+## [0.7.0] - 2026-12-24
+
+### Added
+- Bounded peer-session registry (maximum 64 sessions).
+- Per-peer outstanding PING nonce tracking and matching PONG acknowledgement.
+- Deterministic heartbeat timeout queries and sorted timed-out peer lists.
+- Unit tests for capacity, endpoint validation, nonce matching, timeout boundaries, and removal.
+
+### Scope
+- This is heartbeat state tracking only. It does not perform socket I/O, automatic ping scheduling, or TCP disconnection.
+- TCP operations remain blocking and have no I/O deadlines.
+
 ## [0.6.0] - 2026-12-24
 
 ### Added
