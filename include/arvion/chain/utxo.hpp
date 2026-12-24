@@ -53,8 +53,8 @@ struct TransactionUndo {
     bool valid{false};
 };
 
-// Accounting-only UTXO state. This class does NOT execute scripts or verify
-// signatures. Callers must perform full consensus/script checks before use.
+// Experimental UTXO state. The validated entry point verifies the fixed v1
+// signature template, but coinbase/block consensus and undo hardening remain open.
 class UtxoSet {
 public:
     // Trusted chain-initialization/block-connection hook. It does not validate
