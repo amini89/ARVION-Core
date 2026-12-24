@@ -23,7 +23,11 @@ The proposed ARVION supply cap is 21 million ARV. Similarity in the supply targe
 
 Read [ARVION vs. Bitcoin](ARVION_VS_BITCOIN.md) for the differences and [tokenomics](TOKENOMICS.md) for the proposed issuance model.
 
-## Project identity\n\nThis repository is the canonical source for ARVION Core, an independent C++20 Proof-of-Work blockchain research project. It is not affiliated with other apps, wallets, or digital-currency projects that use similar Arvion names.\n\n## Current development stage
+## Project identity
+
+This repository is the canonical source for ARVION Core, an independent C++20 Proof-of-Work blockchain research project. It is not affiliated with other apps, wallets, or digital-currency projects that use similar Arvion names.
+
+## Current development stage
 
 ARVION is a pre-launch software prototype. The current default branch contains early message framing, TCP networking scaffolding, peer registry, and mempool container code. The latest peer-network heartbeat work is available for review in [pull request #6](https://github.com/amini89/ARVION-Core/pull/6) and is not yet merged into `main`.
 
