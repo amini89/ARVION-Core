@@ -1,6 +1,6 @@
-# What Is ARVION? An Open-Source Cryptocurrency Research Project
+# What Is ARVION Core? An Open-Source Cryptocurrency Research Project
 
-ARVION is an early-stage project to research and build an independent **Proof-of-Work cryptocurrency blockchain** in C++20. Its proposed native currency is ARV, with a design target of 21 million units and a ten-minute block interval. The project is inspired by Bitcoin's decentralized payment model, but ARVION is a separate codebase and does not currently operate a live blockchain.
+ARVION Core is an early-stage project to research and build an independent **Proof-of-Work cryptocurrency blockchain** in C++20. Its proposed native currency is ARV, with a design target of 21 million units and a ten-minute block interval. The project is inspired by Bitcoin's decentralized payment model, but ARVION is a separate codebase and does not currently operate a live blockchain.
 
 ## Why build another cryptocurrency?
 
@@ -15,7 +15,7 @@ The goal is to learn, document, and progressively implement the components requi
 
 These are engineering goals, not claims that the features are already available.
 
-## How ARVION relates to Bitcoin
+## How ARVION Core relates to Bitcoin
 
 Bitcoin is the best-known example of a decentralized Proof-of-Work cryptocurrency. ARVION borrows high-level design concepts such as a capped supply and permissionless peer-to-peer payments. It is not Bitcoin, is not a Bitcoin fork, and does not inherit Bitcoin's security, liquidity, hash rate, user base, or market value.
 
@@ -23,7 +23,7 @@ The proposed ARVION supply cap is 21 million ARV. Similarity in the supply targe
 
 Read [ARVION vs. Bitcoin](ARVION_VS_BITCOIN.md) for the differences and [tokenomics](TOKENOMICS.md) for the proposed issuance model.
 
-## Current development stage
+## Project identity\n\nThis repository is the canonical source for ARVION Core, an independent C++20 Proof-of-Work blockchain research project. It is not affiliated with other apps, wallets, or digital-currency projects that use similar Arvion names.\n\n## Current development stage
 
 ARVION is a pre-launch software prototype. The current default branch contains early message framing, TCP networking scaffolding, peer registry, and mempool container code. The latest peer-network heartbeat work is available for review in [pull request #6](https://github.com/amini89/ARVION-Core/pull/6) and is not yet merged into `main`.
 
