@@ -13,6 +13,8 @@ int main() {
     Hash256 funding_id{}; funding_id.fill(0x11);
     const OutPoint funding{funding_id, 0};
     assert(set.add_coin(funding, Coin{10'000, {0x51}, 1, false}));
+    assert(!set.add_coin(funding, Coin{1, {0x51}, 1, false}));
+    assert(!set.add_coin(OutPoint{funding_id, 1}, Coin{kMaximumMoney + 1, {0x51}, 1, false}));
 
     Transaction spend;
     spend.inputs.push_back(TransactionInput{funding_id, 0, {0x01}, 0xFFFFFFFFU});
@@ -80,6 +82,17 @@ int main() {
     assert(error == UtxoError::money_range);
     assert(set.find(OutPoint{large_id, 0}) != nullptr);
     assert(set.find(OutPoint{extra_id, 0}) != nullptr);
+
+    // Output sums above the monetary cap are rejected without consuming inputs.
+    Transaction output_overflow;
+    output_overflow.inputs.push_back(TransactionInput{large_id, 0, {}, 0xFFFFFFFFU});
+    output_overflow.outputs.push_back(TransactionOutput{kMaximumMoney, {0x51}});
+    output_overflow.outputs.push_back(TransactionOutput{1, {0x51}});
+    TransactionUndo output_overflow_undo;
+    assert(!set.apply_transaction_accounting_only(output_overflow, 200,
+                                                   output_overflow_undo, &error));
+    assert(error == UtxoError::money_range);
+    assert(set.find(OutPoint{large_id, 0}) != nullptr);
 
     // Coinbase maturity is enforced at the exact 100-block boundary.
     Hash256 coinbase_id{}; coinbase_id.fill(0x22);
