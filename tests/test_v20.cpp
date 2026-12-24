@@ -40,13 +40,14 @@ std::vector<std::uint8_t> make_locking_script(
 Block make_valid_block(const std::vector<std::uint8_t>& locking_script) {
     Block block;
     block.header.version = kBlockHeaderVersion;
-    block.header.height = 0;
+    block.header.height = 1;
     block.header.timestamp = 1;
+    block.header.previous_block_hash = filled(0xAA);
 
     Transaction coinbase;
     coinbase.inputs.push_back(TransactionInput{
         Hash256{}, std::numeric_limits<std::uint32_t>::max(),
-        coinbase_height_commitment(0),
+        coinbase_height_commitment(1),
         std::numeric_limits<std::uint32_t>::max()});
     coinbase.outputs.push_back(TransactionOutput{
         45ULL * 100'000'000ULL + 500ULL, locking_script});
@@ -75,7 +76,7 @@ int main() {
     secret.back() = 1;
     const auto locking_script = make_locking_script(context, secret);
 
-    const auto commitment = coinbase_height_commitment(0);
+    const auto commitment = coinbase_height_commitment(1);
     assert(commitment.size() == 8);
     for (const auto byte : commitment) assert(byte == 0);
 
@@ -103,7 +104,7 @@ int main() {
     // Coinbase height commitment and sequence are consensus fields.
     auto wrong_height = block;
     wrong_height.transactions.front().inputs.front().unlocking_script =
-        coinbase_height_commitment(1);
+        coinbase_height_commitment(2);
     assert(validate_block_coinbase(wrong_height) ==
            BlockError::coinbase_height_mismatch);
 
