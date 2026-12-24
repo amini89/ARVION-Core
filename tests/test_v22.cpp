@@ -1,5 +1,6 @@
 #include "arvion/chain/block.hpp"
 #include "arvion/chain/utxo.hpp"
+#include "arvion/chain/merkle.hpp"
 #include "arvion/consensus/monetary.hpp"
 
 #include <secp256k1.h>
