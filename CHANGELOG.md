@@ -2,6 +2,20 @@
 
 All notable project changes are documented here.
 
+## [0.10.0] - 2026-12-24
+
+### Added
+- Synchronous `PeerHeartbeat` coordinator joining TCP connections and peer-session state.
+- Caller-driven PING scheduling with per-peer outstanding nonce tracking.
+- PONG validation and acknowledgement; incoming PING messages receive PONG replies.
+- Automatic removal of peers whose outstanding heartbeat exceeds the configured timeout.
+- Loopback integration test covering successful PONG and unresponsive-peer removal.
+
+### Limitations
+- No background thread or socket polling loop; the application drives the coordinator.
+- PING nonce is a process-local counter, not a cryptographic authentication mechanism.
+- DNS, TCP connect, and listener accept still have no operation deadlines.
+
 ## [0.9.0] - 2026-12-24
 
 ### Added
