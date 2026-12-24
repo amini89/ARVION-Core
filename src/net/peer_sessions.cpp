@@ -9,7 +9,7 @@ constexpr std::size_t kMaxEndpointLength = 255;
 
 bool valid_endpoint(const std::string& endpoint) {
     return !endpoint.empty() && endpoint.size() <= kMaxEndpointLength &&
-           endpoint.find_first_of("\\r\\n\\t ") == std::string::npos;
+           endpoint.find_first_of("\r\n\t ") == std::string::npos;
 }
 } // namespace
 
