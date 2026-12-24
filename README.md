@@ -43,27 +43,30 @@ See [ARVION vs. Bitcoin](docs/ARVION_VS_BITCOIN.md) for a factual design compari
 
 ## Development status
 
-The default `main` branch contains early C++20 P2P framing, peer registry, mempool scaffolding, cross-platform TCP transport, and caller-driven peer heartbeat coordination. The v0.10 networking work has been merged in [pull request #6](https://github.com/amini89/ARVION-Core/pull/6). The v0.11 monetary schedule is under review in [pull request #9](https://github.com/amini89/ARVION-Core/pull/9).
+The default `main` branch contains early C++20 P2P framing, peer registry, mempool scaffolding, cross-platform TCP transport, and caller-driven peer heartbeat coordination. The v0.10 networking work has been merged in [pull request #6](https://github.com/amini89/ARVION-Core/pull/6). The v0.11 monetary schedule is under review in [pull request #9](https://github.com/amini89/ARVION-Core/pull/9). The v0.12 block-header format is being reviewed in [pull request #10](https://github.com/amini89/ARVION-Core/pull/10).
 
 - [Project roadmap and public-testnet prerequisites](https://github.com/amini89/ARVION-Core/issues/4).
-- [Protocol draft](docs/P2P_PROTOCOL.md).
+- [P2P protocol draft](docs/P2P_PROTOCOL.md).
+- [Block header format draft](docs/BLOCK_FORMAT.md).
 - [Tokenomics and integer issuance rules](docs/TOKENOMICS.md).
 - [Changelog](CHANGELOG.md).
 
-### Implemented in the current codebase
+### Implemented in the development branches
 
 - C++20 and CMake project structure.
 - P2P message framing with network magic, command, payload length, and CRC32 corruption detection.
 - Initial peer endpoint registry and bounded in-memory mempool container.
 - Cross-platform blocking TCP transport and basic protocol message helpers.
 - Peer session tracking and caller-driven PING/PONG heartbeat coordination with timeout removal.
-- Fixed-point ARV subsidy and cumulative issuance helpers on the feature branch; not yet integrated into block validation.
+- Fixed-point ARV subsidy and cumulative issuance helpers; not yet integrated into block validation.
+- Canonical 96-byte block-header serialization and structural checks; not yet connected to hashing or proof-of-work.
 - Ubuntu and Windows GitHub Actions build/test workflow.
 
 ### Not implemented yet
 
 - Production Proof-of-Work consensus or KAWPOW verification/mining.
-- Genesis block, complete block validation, chain selection, or reorganization handling.
+- Block identifier hashing, target validation, or difficulty adjustment.
+- Genesis block, Merkle-tree construction, full block validation, chain selection, or reorganization handling.
 - Persistent blockchain storage and network synchronization.
 - Production transaction validation, wallet, or private-key management.
 - Authenticated/encrypted peer networking and public peer discovery.
@@ -92,7 +95,7 @@ On Windows, CMake links Winsock through the project configuration.
 ## Get involved
 
 - **Developers:** read [CONTRIBUTING.md](CONTRIBUTING.md) and open a focused issue or pull request.
-- **Protocol reviewers:** review [P2P_PROTOCOL.md](P2P_PROTOCOL.md) and propose changes with rationale and test cases.
+- **Protocol reviewers:** review [P2P_PROTOCOL.md](docs/P2P_PROTOCOL.md) and [BLOCK_FORMAT.md](docs/BLOCK_FORMAT.md), then propose changes with rationale and test cases.
 - **New visitors:** start with [What is ARVION?](docs/OVERVIEW.md), [tokenomics](docs/TOKENOMICS.md), and the [FAQ](docs/FAQ.md).
 - **Follow development:** watch the repository and review the public roadmap.
 
