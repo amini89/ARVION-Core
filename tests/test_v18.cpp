@@ -49,6 +49,8 @@ int main() {
         first, 200, first_undo, &error);
     assert(first_fee && *first_fee == 1'000);
     assert(first_undo.is_valid());
+    assert(!set.add_coin(OutPoint{funding_id, 0},
+                         Coin{10'000, {0x51}, 1, false}));
 
     // Active-chain transaction IDs cannot be applied twice, even if an output
     // has since been spent or the original output is no longer in the UTXO map.
@@ -65,6 +67,8 @@ int main() {
         second, 201, second_undo, &error);
     assert(second_fee && *second_fee == 1'000);
     assert(set.size() == 1);
+    assert(!set.add_coin(OutPoint{*first_id, 0},
+                         Coin{9'000, {0x51}, 200, false}));
 
     const auto state_before_bad_disconnect = set.size();
     assert(!set.disconnect_transaction(first_undo, &error));
