@@ -2,6 +2,19 @@
 
 All notable project changes are documented here.
 
+## [0.12.0] - 2026-12-24
+
+### Added
+- Canonical 96-byte block-header data structure and little-endian serialization.
+- Strict-size header decoding and structural checks for version, timestamp, and genesis/parent-hash consistency.
+- Unit tests for byte offsets, round-trip serialization, malformed lengths, and invalid header states.
+
+### Limitations
+- Header serialization does not calculate a block identifier or perform Proof-of-Work.
+- Compact target is reserved; difficulty encoding and retarget rules are not defined.
+- Merkle-root construction, transaction encoding, full block validation, chain state, and storage remain unimplemented.
+- This format is a draft and must be versioned and reviewed before any public testnet.
+
 ## [0.11.0] - 2026-12-24
 
 ### Added
