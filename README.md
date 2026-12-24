@@ -16,18 +16,18 @@ ARVION is an independent Proof-of-Work blockchain research project written in C+
 | Target block interval | 600 seconds |
 | Core language | C++20 |
 
-## v0.5 scope
+## Current development scope
 
-This development stage establishes the first networking foundations:
+- P2P message frame with a 1 MiB payload limit and CRC32 corruption check.
+- Local peer endpoint registry (not a peer discovery service).
+- Bounded in-memory mempool container (does not validate transactions).
+- Blocking TCP connect/listen/accept and framed message transport.
+- Initial protocol version, PING, and PONG payload helpers.
+- Loopback TCP integration test and Ubuntu/Windows CI workflow.
 
-- A bounded, versioned P2P message frame format.
-- Peer endpoint registry (discovery/connection transport is not yet implemented).
-- A bounded in-memory mempool with transaction-ID de-duplication.
-- Protocol documentation and unit tests.
+**Important:** this repository does not yet implement authenticated/encrypted peer connections, connection deadlines, peer discovery, block synchronization, production transaction validation, KAWPOW verification/mining, or a secure wallet. Do not expose this prototype to untrusted networks or use it to store or transfer real funds.
 
-**Important:** this repository does not yet implement a live P2P node, socket transport, block synchronization, a production transaction validator, KAWPOW verification/mining, or a secure wallet. Do not use it to store or transfer real funds.
-
-## Build
+## Build and test
 
 Requirements: CMake 3.20+ and a C++20 compiler.
 
@@ -36,6 +36,8 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ```
+
+On Windows, CMake links Winsock automatically through the project configuration.
 
 ## Repository layout
 
