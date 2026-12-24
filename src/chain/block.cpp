@@ -1,11 +1,15 @@
 #include "arvion/chain/block.hpp"
 
 #include "arvion/chain/merkle.hpp"
+#include "arvion/chain/authorization.hpp"
+#include "arvion/chain/utxo.hpp"
+#include "arvion/consensus/monetary.hpp"
 
 #include <algorithm>
 #include <array>
 #include <limits>
 #include <set>
+#include <limits>
 #include <utility>
 
 namespace arvion::chain {
