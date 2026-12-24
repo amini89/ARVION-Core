@@ -19,6 +19,16 @@ void set_error(BlockError* error, BlockError value) noexcept {
     if (error != nullptr) *error = value;
 }
 
+void write_u32_le(std::uint8_t* out, std::uint32_t value) noexcept {
+    for (unsigned i = 0; i < 4; ++i)
+        out[i] = static_cast<std::uint8_t>(value >> (8U * i));
+}
+
+void write_u64_le(std::uint8_t* out, std::uint64_t value) noexcept {
+    for (unsigned i = 0; i < 8; ++i)
+        out[i] = static_cast<std::uint8_t>(value >> (8U * i));
+}
+
 void append_compact_size(std::vector<std::uint8_t>& out, std::uint64_t value) {
     if (value < 253) {
         out.push_back(static_cast<std::uint8_t>(value));
