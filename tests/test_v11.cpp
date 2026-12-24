@@ -47,5 +47,5 @@ int main() {
     assert(proposed_supply_after_blocks(std::numeric_limits<std::uint64_t>::max()) <=
            kMaximumSupply);
 
-    std::cout << "ARVION monetary rules tests passed\\n";
+    std::cout << "ARVION monetary rules tests passed\n";
 }
