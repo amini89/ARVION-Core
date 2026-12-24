@@ -1,7 +1,7 @@
 name: C++ CI
 on:
   push:
-    branches: [main, v0.7]
+    branches: [main, v0.7, v0.8]
   pull_request:
     branches: [main]
 jobs:
