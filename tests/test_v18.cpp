@@ -4,8 +4,12 @@
 #include <cstdint>
 #include <iostream>
 #include <type_traits>
+#include <vector>
 
 using namespace arvion::chain;
+
+template <typename T>
+concept HasPublicUndoTransactionId = requires(T value) { value.transaction_id_; };
 
 namespace {
 
@@ -33,6 +37,8 @@ void fund(UtxoSet& set, const Hash256& funding_id, std::uint64_t value = 10'000)
 int main() {
     static_assert(!std::is_aggregate_v<TransactionUndo>,
                   "undo internals must not be caller-aggregate-initializable");
+    static_assert(!HasPublicUndoTransactionId<TransactionUndo>,
+                  "undo transaction identity must remain private");
 
     const Hash256 funding_id = id(0x10);
     UtxoSet set;
@@ -52,14 +58,6 @@ int main() {
     assert(!set.add_coin(OutPoint{funding_id, 0},
                          Coin{10'000, {0x51}, 1, false}));
 
-    // Active-chain transaction IDs cannot be applied twice, even if an output
-    // has since been spent or the original output is no longer in the UTXO map.
-    TransactionUndo duplicate_undo;
-    assert(!set.apply_transaction_accounting_only(
-        first, 200, duplicate_undo, &error));
-    assert(error == UtxoError::duplicate_transaction_id);
-    assert(set.size() == 1);
-
     // Build a dependent spend. Undo must be consumed in reverse application order.
     Transaction second = spend(*first_id, 0, 8'000, 0xB2);
     TransactionUndo second_undo;
@@ -69,6 +67,13 @@ int main() {
     assert(set.size() == 1);
     assert(!set.add_coin(OutPoint{*first_id, 0},
                          Coin{9'000, {0x51}, 200, false}));
+
+    // The txid remains reserved even though its output has been spent.
+    TransactionUndo duplicate_undo;
+    assert(!set.apply_transaction_accounting_only(
+        first, 200, duplicate_undo, &error));
+    assert(error == UtxoError::duplicate_transaction_id);
+    assert(set.size() == 1);
 
     const auto state_before_bad_disconnect = set.size();
     assert(!set.disconnect_transaction(first_undo, &error));
