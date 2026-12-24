@@ -1,6 +1,8 @@
 #include "arvion/chain/block.hpp"
 
 #include <array>
+#include <cstddef>
+#include <string>
 #include <cassert>
 #include <cstdint>
 #include <iostream>
