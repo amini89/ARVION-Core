@@ -63,4 +63,8 @@ decode_transaction(std::span<const std::uint8_t> bytes,
 [[nodiscard]] std::optional<Hash256>
 compute_transaction_id(const Transaction& transaction);
 
+// SHA256d over arbitrary bytes, returning the raw 32-byte digest.
+[[nodiscard]] std::optional<Hash256>
+compute_sha256d(std::span<const std::uint8_t> bytes);
+
 } // namespace arvion::chain
