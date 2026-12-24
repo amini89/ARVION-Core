@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(arvion_core VERSION 0.8.0 LANGUAGES CXX)
+project(arvion_core VERSION 0.9.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -11,6 +11,7 @@ add_library(arvion_core
     src/net/message.cpp
     src/net/peer_manager.cpp
     src/net/peer_sessions.cpp
+    src/net/peer_network.cpp
     src/net/tcp.cpp
     src/net/handshake.cpp
     src/mempool/mempool.cpp
@@ -30,7 +31,7 @@ else()
 endif()
 
 enable_testing()
-foreach(test_name IN ITEMS test_v05 test_v06 test_v07 test_v08)
+foreach(test_name IN ITEMS test_v05 test_v06 test_v07 test_v08 test_v09)
     add_executable(arvion_${test_name} tests/${test_name}.cpp)
     target_link_libraries(arvion_${test_name} PRIVATE arvion_core)
     if(MSVC)
