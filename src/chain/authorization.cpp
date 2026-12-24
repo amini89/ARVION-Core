@@ -51,6 +51,27 @@ ContextPtr make_context() {
 
 } // namespace
 
+bool validate_locking_script(std::span<const std::uint8_t> locking_script,
+                            AuthorizationError* error) {
+    set_error(error, AuthorizationError::none);
+    if (locking_script.size() != 34 || locking_script[0] != 0x01) {
+        set_error(error, AuthorizationError::unsupported_locking_script);
+        return false;
+    }
+    auto context = make_context();
+    if (!context) {
+        set_error(error, AuthorizationError::invalid_public_key);
+        return false;
+    }
+    secp256k1_pubkey public_key{};
+    if (secp256k1_ec_pubkey_parse(context.get(), &public_key,
+                                  locking_script.data() + 1, 33) != 1) {
+        set_error(error, AuthorizationError::invalid_public_key);
+        return false;
+    }
+    return true;
+}
+
 std::optional<Hash256>
 compute_signature_hash(const Transaction& transaction,
                        std::size_t input_index,
@@ -142,7 +163,6 @@ bool verify_input_authorization(const Transaction& transaction,
         set_error(error, AuthorizationError::invalid_public_key);
         return false;
     }
-
     secp256k1_pubkey public_key{};
     if (secp256k1_ec_pubkey_parse(context.get(), &public_key,
                                   locking.data() + 1, 33) != 1) {
