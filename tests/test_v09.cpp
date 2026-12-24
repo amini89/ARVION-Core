@@ -25,10 +25,16 @@ int main() {
             assert(accepted->set_io_timeout(2s));
             peers.push_back(std::move(*accepted));
         }
+        // Verify individual routing, then verify one-to-many broadcast.
         for (std::size_t i = 0; i < peer_count; ++i) {
-            auto message = peers[i].receive();
-            assert(message && message->command == "broadcast");
-            assert(message->payload == std::vector<std::uint8_t>{static_cast<std::uint8_t>(i)});
+            auto direct = peers[i].receive();
+            assert(direct && direct->command == "direct");
+            assert(direct->payload == std::vector<std::uint8_t>{static_cast<std::uint8_t>(i)});
+        }
+        for (std::size_t i = 0; i < peer_count; ++i) {
+            auto fanout = peers[i].receive();
+            assert(fanout && fanout->command == "fanout");
+            assert(fanout->payload == std::vector<std::uint8_t>{9});
             received[i] = true;
             assert(peers[i].send(Message{"reply", {static_cast<std::uint8_t>(i)}}));
         }
@@ -44,11 +50,12 @@ int main() {
     assert(!network.add_peer("127.0.0.1:1", TcpSocket{}));
     assert(network.endpoints().size() == peer_count);
 
-    // Each peer receives a distinct frame to prove routing over all sockets.
     for (std::size_t i = 0; i < peer_count; ++i) {
         assert(network.send_to("127.0.0.1:" + std::to_string(i + 1),
-                               Message{"broadcast", {static_cast<std::uint8_t>(i)}}));
+                               Message{"direct", {static_cast<std::uint8_t>(i)}}));
     }
+    assert(network.broadcast(Message{"fanout", {9}}));
+
     server.join();
     for (std::size_t i = 0; i < peer_count; ++i) {
         auto reply = network.receive_from("127.0.0.1:" + std::to_string(i + 1));
