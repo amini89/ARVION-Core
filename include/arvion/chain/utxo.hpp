@@ -115,6 +115,19 @@ public:
                                       TransactionUndo& undo,
                                       UtxoError* error = nullptr);
 
+    // Connects a complete block against the expected parent and height.
+    // All work is staged; failures leave this UTXO set unchanged.
+    [[nodiscard]] BlockError connect_block(const Block& block,
+                                           std::uint64_t expected_height,
+                                           const Hash256& expected_previous_hash,
+                                           BlockUndo& undo,
+                                           UtxoError* utxo_error = nullptr);
+
+    // Atomically disconnects the most recently connected block. Later blocks
+    // must be disconnected first.
+    [[nodiscard]] bool disconnect_block(BlockUndo& undo,
+                                        UtxoError* error = nullptr);
+
     // Reverses a previously applied transaction. The undo record is consumed
     // only on success.
     [[nodiscard]] bool disconnect_transaction(TransactionUndo& undo,
