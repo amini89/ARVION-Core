@@ -5,6 +5,16 @@ All notable project changes are documented here.
 ## [Unreleased]
 
 ### Added
+- v0.20 fixed coinbase input format with a null previous outpoint, final sequence, and an eight-byte little-endian block-height commitment.
+- Block checks requiring exactly one coinbase transaction at index zero and rejecting null-prevout inputs in regular transactions.
+- Coinbase output script/value checks and reward-cap validation against the existing integer subsidy schedule plus caller-supplied validated fees.
+- Tests for coinbase placement, height commitment, sequence, null-prevout misuse, output template, and overclaim prevention.
+
+### Limitations
+- Fee totals must be computed by a future validated block-connection pass; this helper does not calculate fees or mutate UTXO state.
+- Coinbase validation is not yet a full block validator and does not activate block acceptance or PoW.
+
+### Added
 - v0.19 canonical block-body encoding: fixed 96-byte header, canonical CompactSize transaction count, and length-prefixed canonical transaction payloads.
 - SHA256d block ID over the canonical header bytes.
 - Block Merkle commitment validation with duplicate transaction-ID rejection, mutated-tree rejection, and header-root comparison.

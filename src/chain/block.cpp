@@ -1,11 +1,15 @@
 #include "arvion/chain/block.hpp"
 
 #include "arvion/chain/merkle.hpp"
+#include "arvion/chain/authorization.hpp"
+#include "arvion/chain/utxo.hpp"
+#include "arvion/consensus/monetary.hpp"
 
 #include <algorithm>
 #include <array>
 #include <limits>
 #include <set>
+#include <limits>
 #include <utility>
 
 namespace arvion::chain {
@@ -282,6 +286,101 @@ BlockError validate_block_merkle(const Block& block) {
     if (merkle->mutated) return BlockError::mutated_merkle_tree;
     if (merkle->root != block.header.merkle_root)
         return BlockError::merkle_root_mismatch;
+    return BlockError::none;
+}
+
+std::vector<std::uint8_t>
+coinbase_height_commitment(std::uint64_t height) {
+    std::vector<std::uint8_t> bytes(8);
+    for (unsigned i = 0; i < 8; ++i)
+        bytes[i] = static_cast<std::uint8_t>(height >> (8U * i));
+    return bytes;
+}
+
+bool is_coinbase_transaction(const Transaction& transaction) noexcept {
+    if (transaction.inputs.size() != 1) return false;
+    const auto& input = transaction.inputs.front();
+    return is_zero_hash(input.previous_transaction_id) &&
+           input.previous_output_index == std::numeric_limits<std::uint32_t>::max();
+}
+
+BlockError validate_block_coinbase(const Block& block) {
+    if (validate_block_header_structure(block.header) != HeaderValidationError::none)
+        return BlockError::invalid_header;
+    if (block.transactions.empty()) return BlockError::empty_transactions;
+    if (block.transactions.size() > kMaximumBlockTransactions)
+        return BlockError::too_many_transactions;
+    for (const auto& transaction : block.transactions) {
+        if (!encode_transaction(transaction)) return BlockError::invalid_transaction;
+    }
+
+    const auto& coinbase = block.transactions.front();
+    if (!is_coinbase_transaction(coinbase)) {
+        for (std::size_t i = 1; i < block.transactions.size(); ++i) {
+            if (is_coinbase_transaction(block.transactions[i]) &&
+                block.transactions[i].inputs.front().unlocking_script ==
+                    coinbase_height_commitment(block.header.height)) {
+                return BlockError::coinbase_not_first;
+            }
+        }
+        return BlockError::invalid_coinbase;
+    }
+
+    const auto& input = coinbase.inputs.front();
+    if (input.sequence != std::numeric_limits<std::uint32_t>::max() ||
+        input.unlocking_script != coinbase_height_commitment(block.header.height)) {
+        return BlockError::coinbase_height_mismatch;
+    }
+
+    std::uint64_t coinbase_total = 0;
+    for (const auto& output : coinbase.outputs) {
+        AuthorizationError auth_error = AuthorizationError::none;
+        if (output.value > kMaximumMoney ||
+            !validate_locking_script(output.locking_script, &auth_error)) {
+            return BlockError::invalid_coinbase;
+        }
+        if (coinbase_total > kMaximumMoney - output.value)
+            return BlockError::money_range;
+        coinbase_total += output.value;
+    }
+
+    for (std::size_t i = 1; i < block.transactions.size(); ++i) {
+        const auto& normal_transaction = block.transactions[i];
+        if (is_coinbase_transaction(normal_transaction) &&
+            normal_transaction.inputs.front().unlocking_script ==
+                coinbase_height_commitment(block.header.height)) {
+            return BlockError::coinbase_not_first;
+        }
+        for (const auto& normal_input : normal_transaction.inputs) {
+            if (is_zero_hash(normal_input.previous_transaction_id) &&
+                normal_input.previous_output_index ==
+                    std::numeric_limits<std::uint32_t>::max()) {
+                return BlockError::null_prevout_in_regular_transaction;
+            }
+        }
+    }
+    return BlockError::none;
+}
+
+BlockError validate_coinbase_reward(const Block& block,
+                                    std::uint64_t total_fees) {
+    const auto coinbase_status = validate_block_coinbase(block);
+    if (coinbase_status != BlockError::none) return coinbase_status;
+    if (total_fees > kMaximumMoney) return BlockError::money_range;
+
+    std::uint64_t coinbase_total = 0;
+    for (const auto& output : block.transactions.front().outputs) {
+        if (output.value > kMaximumMoney ||
+            coinbase_total > kMaximumMoney - output.value) {
+            return BlockError::money_range;
+        }
+        coinbase_total += output.value;
+    }
+
+    const auto subsidy = arvion::consensus::block_subsidy(block.header.height);
+    if (total_fees > kMaximumMoney - subsidy) return BlockError::money_range;
+    if (coinbase_total > subsidy + total_fees)
+        return BlockError::coinbase_reward_exceeded;
     return BlockError::none;
 }
 

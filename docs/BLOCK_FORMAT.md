@@ -1,8 +1,8 @@
-# ARVION block header and body format — draft v0.19
+# ARVION block header, body, and coinbase format — draft v0.20
 
-This document specifies the experimental block data format. It is not a complete consensus specification and does not activate block acceptance or Proof of Work.
+This document specifies experimental block data and coinbase rules. It is not a complete consensus specification and does not activate block acceptance or Proof of Work.
 
-## Header
+## Header and body
 
 The fixed header remains 96 bytes, with little-endian integer fields:
 
@@ -16,48 +16,39 @@ The fixed header remains 96 bytes, with little-endian integer fields:
 | 84 | 8 | nonce |
 | 92 | 4 | compact target (reserved) |
 
-The current structural checks require the supported header version, a nonzero timestamp, a zero previous hash for height zero, and a nonzero previous hash for non-genesis heights. The compact-target field remains reserved: no target encoding, difficulty adjustment, or proof-of-work check is defined.
+The block body is the header, canonical CompactSize transaction count, and repeated length-prefixed canonical transaction payloads. The current maximum serialized block size is 4 MiB, the transaction-count limit is 100,000, and the per-transaction limit is 1 MiB.
 
-## Block body wire format
+Block ID is SHA256d of the canonical 96-byte header. The block Merkle helper rejects duplicate transaction IDs, mutated trees, and root mismatches.
 
-The block is serialized as:
+## Coinbase transaction format (v0.20 proposal)
 
-1. The 96-byte canonical header.
-2. A canonical CompactSize transaction count.
-3. For each transaction in block order:
-   - canonical CompactSize transaction-byte length;
-   - canonical transaction serialization from `TRANSACTION_FORMAT.md`.
+Exactly one coinbase transaction is required, at transaction index zero.
 
-All CompactSize integers must use their shortest representation. Trailing bytes are rejected.
+It has exactly one input:
 
-Current resource limits:
+- Previous transaction ID: 32 zero bytes.
+- Previous output index: `0xffffffff`.
+- Unlocking script: exactly 8 bytes containing the block height as an unsigned little-endian integer.
+- Sequence: `0xffffffff`.
 
-- Maximum serialized block size: 4 MiB.
-- Maximum transaction count: 100,000.
-- Maximum serialized transaction size: 1 MiB.
-- Transaction parser limits continue to apply, including script size and element counts.
+The eight-byte fixed-width height commitment is an explicit ARVION proposal; it is not Bitcoin's script-number encoding. It binds the coinbase transaction to the block height and avoids ambiguous integer encodings.
 
-The transaction order is preserved exactly. This format does not yet assign special coinbase semantics to the first transaction.
+Every other transaction is a regular transaction and may not contain the null-prevout combination (zero transaction ID plus output index `0xffffffff`). A second coinbase-shaped transaction is rejected.
 
-## Block ID
+Coinbase outputs must use the current fixed v1 compressed-secp256k1 locking template and remain within the 21-million-ARV monetary range.
 
-The block ID is the raw 32-byte SHA256d digest of the canonical 96-byte header serialization only. The block body is committed indirectly through the header's Merkle-root field. Human-readable hexadecimal display order is a presentation convention and does not alter the raw digest bytes.
+## Coinbase reward
 
-## Merkle commitment check
+The maximum permitted total value of coinbase outputs is:
 
-The v0.19 helper computes each transaction ID using the canonical transaction serializer, rejects duplicate transaction IDs within the body, computes the duplicate-last SHA256d Merkle tree, rejects a mutated tree, and compares the resulting root to the header commitment.
+`block_subsidy(block_height) + total_fees_in_block`
 
-This helper checks only transaction identity and the Merkle commitment. It does not validate transaction authorization, input availability, duplicate spends, coinbase placement, block reward, block timestamp rules, target, or proof of work.
+The subsidy comes from the existing integer-only proposed schedule: 45 ARV at height zero, halved every 210,000 blocks, with rounding down in atomic units. `validate_coinbase_reward` accepts a fee total supplied by a future block-connection layer; it does not calculate or trust fees itself. A future connector must derive fees only from fully validated regular transactions and reject arithmetic overflow.
 
-## Explicit non-goals
+Coinbase outputs may claim less than the maximum. They may not claim more.
 
-The block format does not yet define:
+## Scope and limitations
 
-- Coinbase input/null-outpoint encoding, height commitment, or reward limits.
-- Block-wide UTXO state transition and all-or-nothing rollback.
-- Block weight beyond the current serialized-byte cap.
-- Median-time-past or future timestamp constraints.
-- Compact-target decoding, difficulty retargeting, or PoW verification.
-- Chain selection, fork choice, persistent storage, or public network activation.
+The current helpers validate coinbase placement, its fixed height commitment and sequence, null-prevout restrictions, output templates, monetary bounds, and the reward ceiling when given a validated fee total.
 
-These rules must be specified and tested before any public testnet or mainnet launch.
+They do not yet calculate block fees, apply coinbase outputs to UTXO state, atomically connect or disconnect blocks, validate duplicate spends, check parent-chain linkage/timestamp history, decode compact targets, adjust difficulty, or verify proof of work. These are prerequisites for any public testnet.
