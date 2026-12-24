@@ -1,5 +1,6 @@
 #include "arvion/chain/block.hpp"
 #include "arvion/chain/authorization.hpp"
+#include "arvion/chain/merkle.hpp"
 
 #include <secp256k1.h>
 
