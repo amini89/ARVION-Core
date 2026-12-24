@@ -30,7 +30,7 @@ There is no official ARV coin sale, presale, exchange listing, or verified walle
 
 ## Does ARVION have an airdrop?
 
-No official airdrop is announced. Treat unsolicited messages, forms requesting seed phrases, and unofficial “claim ARV” websites as suspicious.
+No official airdrop is announced. Treat unsolicited messages, forms requesting seed phrases, and unofficial claim ARV websites as suspicious.
 
 ## What is the planned maximum ARV supply?
 
@@ -44,7 +44,11 @@ No public launch date is committed. A secure public testnet requires much more w
 
 Review the source, reproduce the build, read the protocol draft, open focused issues, and submit tested pull requests. Start with [CONTRIBUTING](../CONTRIBUTING.md) and the [roadmap issue](https://github.com/amini89/ARVION-Core/issues/4).
 
-## Is ARVION Core the same as other products named Arvion?\n\nNo. This repository describes the independent C++20 Proof-of-Work blockchain research project maintained at [github.com/amini89/ARVION-Core](https://github.com/amini89/ARVION-Core). It is not affiliated with similarly named mobile-currency projects, apps, or cryptocurrency wallets. Use only links published in this repository to identify official ARVION Core updates.\n\n## Where can I follow official development?
+## Is ARVION Core the same as other products named Arvion?
+
+No. This repository describes the independent C++20 Proof-of-Work blockchain research project maintained at [github.com/amini89/ARVION-Core](https://github.com/amini89/ARVION-Core). It is not affiliated with similarly named mobile-currency projects, apps, or cryptocurrency wallets. Use only links published in this repository to identify official ARVION Core updates.
+
+## Where can I follow official development?
 
 The GitHub repository and its issues, pull requests, and releases are the canonical sources of project status. No unofficial account or third-party site should be treated as an official source unless linked from this repository.
 
