@@ -1,5 +1,6 @@
 #pragma once
 #include "arvion/net/message.hpp"
+#include <chrono>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -16,6 +17,8 @@ public:
     [[nodiscard]] static std::optional<TcpSocket> connect(const std::string& host, std::uint16_t port);
     [[nodiscard]] bool send(const Message& message);
     [[nodiscard]] std::optional<Message> receive();
+    // Applies bounded send/receive timeouts to this socket. Valid range: 1 ms to 24 h.
+    [[nodiscard]] bool set_io_timeout(std::chrono::milliseconds timeout) noexcept;
     [[nodiscard]] bool is_open() const noexcept;
     void close() noexcept;
 private:

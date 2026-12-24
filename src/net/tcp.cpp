@@ -1,5 +1,6 @@
 #include "arvion/net/tcp.hpp"
 #include <array>
+#include <chrono>
 #include <cstdint>
 #include <utility>
 #include <vector>
@@ -14,8 +15,8 @@
 #include <netdb.h>
 #include <netinet/in.h>
 #include <netinet/tcp.h>
-#include <netinet/tcp.h>
 #include <sys/socket.h>
+#include <sys/time.h>
 #include <unistd.h>
 #endif
 namespace arvion::net {
@@ -88,6 +89,23 @@ std::optional<Message> TcpSocket::receive(){
  std::vector<std::uint8_t> frame(h.begin(),h.end());frame.resize(kHeaderSize+len);
  if(len&&!receive_exact(native(handle_),frame.data()+kHeaderSize,len))return std::nullopt;
  return decode_message(frame);
+}
+bool TcpSocket::set_io_timeout(std::chrono::milliseconds timeout) noexcept {
+ if (!is_open() || timeout.count() < 1 || timeout > std::chrono::hours(24)) return false;
+ const auto ms = static_cast<std::uint64_t>(timeout.count());
+#ifdef _WIN32
+ const DWORD value = static_cast<DWORD>(ms);
+ const char* data = reinterpret_cast<const char*>(&value);
+ const int length = sizeof(value);
+ return setsockopt(native(handle_), SOL_SOCKET, SO_RCVTIMEO, data, length) == 0 &&
+        setsockopt(native(handle_), SOL_SOCKET, SO_SNDTIMEO, data, length) == 0;
+#else
+ timeval value{};
+ value.tv_sec = static_cast<time_t>(ms / 1000U);
+ value.tv_usec = static_cast<suseconds_t>((ms % 1000U) * 1000U);
+ return setsockopt(native(handle_), SOL_SOCKET, SO_RCVTIMEO, &value, sizeof(value)) == 0 &&
+        setsockopt(native(handle_), SOL_SOCKET, SO_SNDTIMEO, &value, sizeof(value)) == 0;
+#endif
 }
 bool TcpSocket::is_open()const noexcept{return handle_!=-1;}
 void TcpSocket::close()noexcept{if(is_open()){close_native(native(handle_));handle_=-1;}}
