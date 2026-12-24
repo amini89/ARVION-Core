@@ -103,16 +103,20 @@ int main() {
     assert(other_set.size() == other_size);
     assert(set.disconnect_transaction(fourth_undo, &error));
 
-    // A later trusted-state mutation invalidates older undo history rather
-    // than allowing rollback across an unrecorded mutation.
+    // A later unrecorded trusted-state mutation on the same set invalidates
+    // an older undo rather than allowing rollback across unrelated state.
+    UtxoSet mutated_set;
+    fund(mutated_set, funding_id);
     Transaction fifth = spend(funding_id, 0, 7'500, 0xE5);
     TransactionUndo fifth_undo;
-    assert(set.apply_transaction_accounting_only(fifth, 204, fifth_undo, &error));
-    assert(other_set.add_coin(OutPoint{id(0x77), 0},
-                              Coin{100, {0x51}, 1, false}));
-    assert(!other_set.disconnect_transaction(fifth_undo, &error));
+    assert(mutated_set.apply_transaction_accounting_only(
+        fifth, 204, fifth_undo, &error));
+    assert(mutated_set.add_coin(OutPoint{id(0x77), 0},
+                                Coin{100, {0x51}, 1, false}));
+    const auto mutated_size = mutated_set.size();
+    assert(!mutated_set.disconnect_transaction(fifth_undo, &error));
     assert(error == UtxoError::invalid_undo);
-    assert(set.disconnect_transaction(fifth_undo, &error));
+    assert(mutated_set.size() == mutated_size);
 
     // After a transaction is disconnected from the active state, its txid may
     // be applied again on the restored branch; the new undo gets a new revision.
