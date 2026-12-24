@@ -5,6 +5,16 @@ All notable project changes are documented here.
 ## [Unreleased]
 
 ### Added
+- v0.22 genesis builder that creates a single founder-allocation coinbase output from an explicit v1 locking script, timestamp, and nonce.
+- Genesis-only validation requiring exactly 2,100,000 ARV, no fees, and no additional transactions; genesis can connect only to a fresh UTXO state and cannot be disconnected.
+- Mining subsidy is now zero at height zero; the first 45 ARV mining reward is at height one, and halving intervals count 210,000 non-genesis mining blocks.
+- Updated integer emission tests preserving the proposed 20,999,999.979 ARV total scheduled supply.
+
+### Limitations
+- The founder locking script, genesis timestamp, nonce, and resulting genesis hash remain unselected; the builder creates a candidate, not a finalized network genesis.
+- The compact-target field remains reserved and no proof-of-work is verified.
+
+### Added
 - v0.21 staged atomic block connection with expected-height and previous-block-hash checks.
 - Full block serialization, unique transaction-ID/Merkle, and coinbase validation before state transition.
 - Sequential validation and application of regular transactions against a staged UTXO view, including same-block dependencies and coinbase maturity.

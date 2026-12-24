@@ -366,6 +366,11 @@ BlockError UtxoSet::connect_block(const Block& block,
     if (!block_id) return block_error;
     const auto coinbase_id = compute_transaction_id(block.transactions.front());
     if (!coinbase_id) return BlockError::hash_unavailable;
+    if (expected_height == 0 &&
+        (!coins_.empty() || !seen_transaction_ids_.empty() ||
+         !known_outpoints_.empty() || current_revision_ != 0 || next_revision_ != 1)) {
+        return BlockError::chain_link_mismatch;
+    }
     if (owner_id_ == 0 ||
         next_revision_ == std::numeric_limits<std::uint64_t>::max()) {
         return BlockError::invalid_block_undo;
@@ -385,6 +390,7 @@ BlockError UtxoSet::connect_block(const Block& block,
 
     BlockUndo prepared;
     prepared.block_id_ = *block_id;
+    prepared.block_height_ = block.header.height;
     prepared.coinbase_transaction_id_ = *coinbase_id;
     prepared.owner_id_ = owner_id_;
     prepared.parent_revision_ = current_revision_;
@@ -441,7 +447,7 @@ bool UtxoSet::disconnect_block(BlockUndo& undo, UtxoError* error) {
     set_error(error, UtxoError::none);
     if (!undo.valid_ || undo.owner_id_ != owner_id_ ||
         undo.applied_revision_ != current_revision_ ||
-        undo.coinbase_created_.empty() ||
+        undo.coinbase_created_.empty() || undo.block_height_ == 0 ||
         undo.applied_revision_ == undo.parent_revision_) {
         set_error(error, UtxoError::invalid_undo);
         return false;

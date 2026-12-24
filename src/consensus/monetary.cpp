@@ -5,7 +5,8 @@
 namespace arvion::consensus {
 
 Amount block_subsidy(std::uint64_t height) noexcept {
-    const auto halvings = height / kHalvingInterval;
+    if (height == 0) return 0; // Genesis carries the separate founder allocation.
+    const auto halvings = (height - 1) / kHalvingInterval;
     if (halvings >= 64) return 0;
     return kInitialBlockSubsidy >> halvings;
 }
@@ -15,7 +16,7 @@ Amount mining_subsidy_for_blocks(std::uint64_t block_count) noexcept {
     std::uint64_t remaining = block_count;
 
     for (std::uint64_t era = 0; remaining > 0 && era < 64; ++era) {
-        const Amount subsidy = block_subsidy(era * kHalvingInterval);
+        const Amount subsidy = kInitialBlockSubsidy >> era;
         if (subsidy == 0) break;
 
         const auto blocks_in_era = std::min(remaining, kHalvingInterval);

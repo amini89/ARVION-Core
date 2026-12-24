@@ -1,6 +1,6 @@
-# ARVION block header, body, and coinbase format — draft v0.20
+# ARVION block header, body, coinbase, and genesis format — draft v0.22
 
-This document specifies experimental block data and coinbase rules. It is not a complete consensus specification and does not activate block acceptance or Proof of Work.
+This document specifies experimental block data, coinbase, and genesis rules. It is not a complete consensus specification and does not activate Proof of Work or a public network.
 
 ## Header and body
 
@@ -20,35 +20,37 @@ The block body is the header, canonical CompactSize transaction count, and repea
 
 Block ID is SHA256d of the canonical 96-byte header. The block Merkle helper rejects duplicate transaction IDs, mutated trees, and root mismatches.
 
-## Coinbase transaction format (v0.20 proposal)
+## Genesis block (v0.22 proposal)
 
-Exactly one coinbase transaction is required, at transaction index zero.
+Height zero is a special genesis block, not a mining-reward block:
 
-It has exactly one input:
+- It contains exactly one transaction: the founder-allocation coinbase.
+- The coinbase has one null-prevout input, final sequence, and an eight-byte little-endian height commitment equal to zero.
+- Its total output value must equal exactly 2,100,000 ARV (10% of the 21-million cap).
+- It has no transaction fees and no other transactions.
+- The output uses the current v1 compressed-secp256k1 locking template.
+- The genesis block may connect only to a completely fresh UTXO state. It is immutable and cannot be disconnected through the block-undo API.
 
-- Previous transaction ID: 32 zero bytes.
-- Previous output index: `0xffffffff`.
-- Unlocking script: exactly 8 bytes containing the block height as an unsigned little-endian integer.
-- Sequence: `0xffffffff`.
+`make_genesis_block` creates a candidate from an explicit founder locking script, timestamp, and nonce. Those values determine the Merkle root and block ID. The repository has not selected a founder key/destination, timestamp, nonce, or final genesis hash. A candidate builder is not a finalized network genesis.
 
-The eight-byte fixed-width height commitment is an explicit ARVION proposal; it is not Bitcoin's script-number encoding. It binds the coinbase transaction to the block height and avoids ambiguous integer encodings.
+The genesis allocation is treated as a coinbase output and is subject to the proposed 100-block maturity rule.
 
-Every other transaction is a regular transaction and may not contain the null-prevout combination (zero transaction ID plus output index `0xffffffff`). A second coinbase-shaped transaction is rejected.
+## Mining subsidy schedule
 
-Coinbase outputs must use the current fixed v1 compressed-secp256k1 locking template and remain within the 21-million-ARV monetary range.
+Genesis height zero pays no mining subsidy. Mining starts at height one:
 
-## Coinbase reward
+- Heights 1 through 210,000: 45 ARV per block.
+- Heights 210,001 through 420,000: 22.5 ARV per block.
+- Each following era contains 210,000 mining blocks and halves the subsidy, rounding down to atomic units.
 
-The maximum permitted total value of coinbase outputs is:
+The existing integer schedule still produces 18,899,999.979 ARV in total mining issuance. Adding the exact 2,100,000 ARV genesis founder allocation produces 20,999,999.979 ARV, below the 21-million hard cap. The 0.021 ARV difference remains unissued due to integer round-down.
 
-`block_subsidy(block_height) + total_fees_in_block`
+## Ordinary coinbase transaction format
 
-The subsidy comes from the existing integer-only proposed schedule: 45 ARV at height zero, halved every 210,000 blocks, with rounding down in atomic units. `validate_coinbase_reward` accepts a fee total supplied by a future block-connection layer; it does not calculate or trust fees itself. A future connector must derive fees only from fully validated regular transactions and reject arithmetic overflow.
-
-Coinbase outputs may claim less than the maximum. They may not claim more.
+For heights above zero, exactly one coinbase transaction is required at index zero. It has one null-prevout input, final sequence, and an eight-byte little-endian height commitment. Regular transactions may not use the null-prevout combination. The maximum ordinary coinbase output value is the block subsidy plus fees derived from validated UTXO spends.
 
 ## Scope and limitations
 
-The current helpers validate coinbase placement, its fixed height commitment and sequence, null-prevout restrictions, output templates, monetary bounds, and the reward ceiling when given a validated fee total.
+The current block connector stages UTXO changes and applies the coinbase plus regular transactions atomically in memory when the caller supplies the expected parent and height. It does not verify proof of work, compact-target encoding, difficulty adjustment, timestamp history, or maintain a canonical active-chain tip. The compact-target field remains reserved.
 
-They do not yet calculate block fees, apply coinbase outputs to UTXO state, atomically connect or disconnect blocks, validate duplicate spends, check parent-chain linkage/timestamp history, decode compact targets, adjust difficulty, or verify proof of work. These are prerequisites for any public testnet.
+The founder script, genesis timestamp, nonce, final genesis hash, KAWPOW header commitments, persistent storage, crash recovery, chain selection, and independent consensus review remain open before public testnet use.

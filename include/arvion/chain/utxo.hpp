@@ -75,6 +75,7 @@ private:
     friend class UtxoSet;
 
     Hash256 block_id_{};
+    std::uint64_t block_height_{0};
     Hash256 coinbase_transaction_id_{};
     std::vector<OutPoint> coinbase_created_;
     std::vector<TransactionUndo> transactions_;

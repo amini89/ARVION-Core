@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(arvion_core VERSION 0.21.0 LANGUAGES CXX)
+project(arvion_core VERSION 0.22.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -64,7 +64,7 @@ else()
 endif()
 
 enable_testing()
-foreach(test_name IN ITEMS test_v05 test_v06 test_v07 test_v08 test_v09 test_v10 test_v11 test_v12 test_v13 test_v14 test_v15 test_v16 test_v17 test_v18 test_v19 test_v20 test_v21)
+foreach(test_name IN ITEMS test_v05 test_v06 test_v07 test_v08 test_v09 test_v10 test_v11 test_v12 test_v13 test_v14 test_v15 test_v16 test_v17 test_v18 test_v19 test_v20 test_v21 test_v22)
     add_executable(arvion_${test_name} tests/${test_name}.cpp)
     target_link_libraries(arvion_${test_name} PRIVATE arvion_core)
     if(MSVC)

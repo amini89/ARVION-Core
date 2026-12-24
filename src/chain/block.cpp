@@ -247,6 +247,51 @@ decode_block(std::span<const std::uint8_t> bytes, BlockError* error) {
     return block;
 }
 
+std::optional<Block>
+make_genesis_block(std::span<const std::uint8_t> founder_locking_script,
+                   std::uint64_t timestamp,
+                   std::uint64_t nonce,
+                   BlockError* error) {
+    set_error(error, BlockError::none);
+    AuthorizationError authorization_error = AuthorizationError::none;
+    if (timestamp == 0 ||
+        !validate_locking_script(founder_locking_script, &authorization_error)) {
+        set_error(error, BlockError::invalid_genesis);
+        return std::nullopt;
+    }
+
+    Block genesis;
+    genesis.header.version = kBlockHeaderVersion;
+    genesis.header.height = 0;
+    genesis.header.timestamp = timestamp;
+    genesis.header.nonce = nonce;
+    genesis.header.compact_target = 0; // Reserved until PoW target rules are specified.
+
+    Transaction founder_coinbase;
+    founder_coinbase.inputs.push_back(TransactionInput{
+        Hash256{}, std::numeric_limits<std::uint32_t>::max(),
+        coinbase_height_commitment(0),
+        std::numeric_limits<std::uint32_t>::max()});
+    founder_coinbase.outputs.push_back(TransactionOutput{
+        arvion::consensus::kProposedFounderAllocation,
+        std::vector<std::uint8_t>(founder_locking_script.begin(),
+                                  founder_locking_script.end())});
+    genesis.transactions.push_back(std::move(founder_coinbase));
+
+    const auto txid = compute_transaction_id(genesis.transactions.front());
+    if (!txid) {
+        set_error(error, BlockError::hash_unavailable);
+        return std::nullopt;
+    }
+    const auto merkle = compute_merkle_root(std::span<const Hash256>(&*txid, 1));
+    if (!merkle || merkle->mutated) {
+        set_error(error, BlockError::hash_unavailable);
+        return std::nullopt;
+    }
+    genesis.header.merkle_root = merkle->root;
+    return genesis;
+}
+
 std::optional<Hash256>
 compute_block_id(const BlockHeader& header, BlockError* error) {
     set_error(error, BlockError::none);
@@ -375,6 +420,14 @@ BlockError validate_coinbase_reward(const Block& block,
             return BlockError::money_range;
         }
         coinbase_total += output.value;
+    }
+
+    if (block.header.height == 0) {
+        if (block.transactions.size() != 1 || total_fees != 0 ||
+            coinbase_total != arvion::consensus::kProposedFounderAllocation) {
+            return BlockError::invalid_genesis;
+        }
+        return BlockError::none;
     }
 
     const auto subsidy = arvion::consensus::block_subsidy(block.header.height);

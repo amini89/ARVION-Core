@@ -42,7 +42,8 @@ enum class BlockError {
     money_range,
     chain_link_mismatch,
     transaction_validation_failed,
-    invalid_block_undo
+    invalid_block_undo,
+    invalid_genesis
 };
 
 // Canonical wire format: 96-byte header, CompactSize transaction count,
@@ -53,6 +54,15 @@ encode_block(const Block& block, BlockError* error = nullptr);
 [[nodiscard]] std::optional<Block>
 decode_block(std::span<const std::uint8_t> bytes,
              BlockError* error = nullptr);
+
+// Builds a candidate genesis block with the proposed founder allocation.
+// The founder locking script, timestamp, and nonce are explicit inputs; a
+// network genesis hash is not final until these values are publicly fixed.
+[[nodiscard]] std::optional<Block>
+make_genesis_block(std::span<const std::uint8_t> founder_locking_script,
+                   std::uint64_t timestamp,
+                   std::uint64_t nonce,
+                   BlockError* error = nullptr);
 
 // Block ID is SHA256d of the canonical 96-byte header only.
 [[nodiscard]] std::optional<Hash256>
