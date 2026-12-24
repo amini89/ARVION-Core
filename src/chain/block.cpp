@@ -422,6 +422,14 @@ BlockError validate_coinbase_reward(const Block& block,
         coinbase_total += output.value;
     }
 
+    if (block.header.height == 0) {
+        if (block.transactions.size() != 1 || total_fees != 0 ||
+            coinbase_total != arvion::consensus::kProposedFounderAllocation) {
+            return BlockError::invalid_genesis;
+        }
+        return BlockError::none;
+    }
+
     const auto subsidy = arvion::consensus::block_subsidy(block.header.height);
     if (total_fees > kMaximumMoney - subsidy) return BlockError::money_range;
     if (coinbase_total > subsidy + total_fees)
