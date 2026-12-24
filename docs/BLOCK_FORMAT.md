@@ -1,41 +1,63 @@
-# ARVION block header format — draft v0.12
+# ARVION block header and body format — draft v0.19
 
-This document specifies the current in-repository block-header byte layout. It is a serialization draft only, not a complete consensus specification.
+This document specifies the experimental block data format. It is not a complete consensus specification and does not activate block acceptance or Proof of Work.
 
-## Fixed-width header
+## Header
 
-A header is exactly 96 bytes. All integer fields are unsigned and little-endian.
+The fixed header remains 96 bytes, with little-endian integer fields:
 
-| Offset | Length | Field | Description |
-|---:|---:|---|---|
-| 0 | 4 | version | Header format version; currently 1 |
-| 4 | 8 | height | Zero-based block height |
-| 12 | 8 | timestamp | Unix timestamp in seconds; zero is structurally invalid |
-| 20 | 32 | previous_block_hash | All zero only for height zero |
-| 52 | 32 | merkle_root | Reserved for the future transaction commitment implementation |
-| 84 | 8 | nonce | Nonce field; no mining semantics are implemented yet |
-| 92 | 4 | compact_target | Reserved; target encoding and difficulty rules are not defined |
+| Offset | Size | Field |
+|---:|---:|---|
+| 0 | 4 | version |
+| 4 | 8 | height |
+| 12 | 8 | timestamp |
+| 20 | 32 | previous block hash |
+| 52 | 32 | Merkle root |
+| 84 | 8 | nonce |
+| 92 | 4 | compact target (reserved) |
 
-## Structural checks currently implemented
+The current structural checks require the supported header version, a nonzero timestamp, a zero previous hash for height zero, and a nonzero previous hash for non-genesis heights. The compact-target field remains reserved: no target encoding, difficulty adjustment, or proof-of-work check is defined.
 
-- Header version must equal 1.
-- Timestamp must be nonzero.
-- A height-zero header must have an all-zero previous-block hash.
-- A non-genesis header must have a nonzero previous-block hash.
-- Decoder accepts exactly 96 bytes and rejects shorter or longer input.
+## Block body wire format
 
-These checks do not establish that a block is valid under consensus. Contextual checks such as parent existence, height continuity, timestamp median rules, target bounds, and transaction commitments are not implemented.
+The block is serialized as:
 
-## Hashing and Proof of Work
+1. The 96-byte canonical header.
+2. A canonical CompactSize transaction count.
+3. For each transaction in block order:
+   - canonical CompactSize transaction-byte length;
+   - canonical transaction serialization from `TRANSACTION_FORMAT.md`.
 
-The serializer intentionally does not calculate a block ID or proof-of-work digest. ARVION's intended mining algorithm is KAWPOW, but it has not been integrated. The project must decide and specify the exact header-hash construction, byte order, KAWPOW input, target comparison, and algorithm/version activation before mining or consensus validation can be implemented.
+All CompactSize integers must use their shortest representation. Trailing bytes are rejected.
 
-The `compact_target` field is reserved and must not be interpreted as a working Bitcoin-style difficulty encoding.
+Current resource limits:
 
-## Genesis block
+- Maximum serialized block size: 4 MiB.
+- Maximum transaction count: 100,000.
+- Maximum serialized transaction size: 1 MiB.
+- Transaction parser limits continue to apply, including script size and element counts.
 
-This format does not define a genesis header, genesis timestamp, genesis hash, founder allocation transaction, or genesis state. Those parameters require a separate reviewed specification and reproducible test vectors.
+The transaction order is preserved exactly. This format does not yet assign special coinbase semantics to the first transaction.
 
-## Compatibility
+## Block ID
 
-Changing field order, width, endianness, or interpretation changes the serialized header and must be treated as a consensus-breaking format change. Any deployed test network would need an explicit versioning or activation plan.
+The block ID is the raw 32-byte SHA256d digest of the canonical 96-byte header serialization only. The block body is committed indirectly through the header's Merkle-root field. Human-readable hexadecimal display order is a presentation convention and does not alter the raw digest bytes.
+
+## Merkle commitment check
+
+The v0.19 helper computes each transaction ID using the canonical transaction serializer, rejects duplicate transaction IDs within the body, computes the duplicate-last SHA256d Merkle tree, rejects a mutated tree, and compares the resulting root to the header commitment.
+
+This helper checks only transaction identity and the Merkle commitment. It does not validate transaction authorization, input availability, duplicate spends, coinbase placement, block reward, block timestamp rules, target, or proof of work.
+
+## Explicit non-goals
+
+The block format does not yet define:
+
+- Coinbase input/null-outpoint encoding, height commitment, or reward limits.
+- Block-wide UTXO state transition and all-or-nothing rollback.
+- Block weight beyond the current serialized-byte cap.
+- Median-time-past or future timestamp constraints.
+- Compact-target decoding, difficulty retargeting, or PoW verification.
+- Chain selection, fork choice, persistent storage, or public network activation.
+
+These rules must be specified and tested before any public testnet or mainnet launch.
