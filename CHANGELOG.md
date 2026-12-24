@@ -5,6 +5,16 @@ All notable project changes are documented here.
 ## [Unreleased]
 
 ### Added
+- v0.23 extends the canonical block header to 128 bytes with a 32-byte KAWPOW mix-hash witness.
+- Adds a distinct KAWPOW input/seal hash over version, previous hash, Merkle root, timestamp, compact target, and height, deliberately excluding nonce and mix hash.
+- Keeps block identity SHA256d over the complete 128-byte serialized header, committing to both witness fields.
+- Adds fixed KAWPOW header-hash vector and tests proving nonce/mix changes do not alter the seal preimage but do alter block identity.
+
+### Limitations
+- The KAWPOW verifier/library is not yet integrated. Compact-target decoding, target limits, difficulty adjustment, and timestamp rules remain unspecified.
+- The current compact-target field remains a reserved 32-bit value; no block is yet accepted based on a KAWPOW proof.
+
+### Added
 - v0.22 genesis builder that creates a single founder-allocation coinbase output from an explicit v1 locking script, timestamp, and nonce.
 - Genesis-only validation requiring exactly 2,100,000 ARV, no fees, and no additional transactions; genesis can connect only to a fresh UTXO state and cannot be disconnected.
 - Mining subsidy is now zero at height zero; the first 45 ARV mining reward is at height one, and halving intervals count 210,000 non-genesis mining blocks.
