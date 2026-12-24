@@ -43,10 +43,11 @@ See [ARVION vs. Bitcoin](docs/ARVION_VS_BITCOIN.md) for a factual design compari
 
 ## Development status
 
-The default `main` branch contains early C++20 P2P framing, peer registry, mempool scaffolding, cross-platform TCP transport, and caller-driven peer heartbeat coordination. The v0.10 networking work has been merged in [pull request #6](https://github.com/amini89/ARVION-Core/pull/6).
+The default `main` branch contains early C++20 P2P framing, peer registry, mempool scaffolding, cross-platform TCP transport, and caller-driven peer heartbeat coordination. The v0.10 networking work has been merged in [pull request #6](https://github.com/amini89/ARVION-Core/pull/6). The v0.11 monetary schedule is under review in [pull request #9](https://github.com/amini89/ARVION-Core/pull/9).
 
 - [Project roadmap and public-testnet prerequisites](https://github.com/amini89/ARVION-Core/issues/4).
 - [Protocol draft](docs/P2P_PROTOCOL.md).
+- [Tokenomics and integer issuance rules](docs/TOKENOMICS.md).
 - [Changelog](CHANGELOG.md).
 
 ### Implemented in the current codebase
@@ -56,6 +57,7 @@ The default `main` branch contains early C++20 P2P framing, peer registry, mempo
 - Initial peer endpoint registry and bounded in-memory mempool container.
 - Cross-platform blocking TCP transport and basic protocol message helpers.
 - Peer session tracking and caller-driven PING/PONG heartbeat coordination with timeout removal.
+- Fixed-point ARV subsidy and cumulative issuance helpers on the feature branch; not yet integrated into block validation.
 - Ubuntu and Windows GitHub Actions build/test workflow.
 
 ### Not implemented yet
