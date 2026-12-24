@@ -57,7 +57,31 @@ int main() {
                                                    overspend_undo, &error));
     assert(error == UtxoError::insufficient_input_value && set.size() == 1);
 
-    // Coinbase maturity is enforced by accounting state.
+    // Missing inputs are rejected without changing the set.
+    Transaction missing;
+    Hash256 missing_id{}; missing_id.fill(0x33);
+    missing.inputs.push_back(TransactionInput{missing_id, 0, {}, 0xFFFFFFFFU});
+    missing.outputs.push_back(TransactionOutput{1, {0x51}});
+    TransactionUndo missing_undo;
+    assert(!set.apply_transaction_accounting_only(missing, 200, missing_undo, &error));
+    assert(error == UtxoError::missing_input && set.size() == 1);
+
+    // Input sums above the monetary cap are rejected without consuming coins.
+    Hash256 large_id{}; large_id.fill(0x44);
+    Hash256 extra_id{}; extra_id.fill(0x55);
+    assert(set.add_coin(OutPoint{large_id, 0}, Coin{kMaximumMoney, {0x51}, 1, false}));
+    assert(set.add_coin(OutPoint{extra_id, 0}, Coin{1, {0x51}, 1, false}));
+    Transaction overflow;
+    overflow.inputs.push_back(TransactionInput{large_id, 0, {}, 0xFFFFFFFFU});
+    overflow.inputs.push_back(TransactionInput{extra_id, 0, {}, 0xFFFFFFFFU});
+    overflow.outputs.push_back(TransactionOutput{1, {0x51}});
+    TransactionUndo overflow_undo;
+    assert(!set.apply_transaction_accounting_only(overflow, 200, overflow_undo, &error));
+    assert(error == UtxoError::money_range);
+    assert(set.find(OutPoint{large_id, 0}) != nullptr);
+    assert(set.find(OutPoint{extra_id, 0}) != nullptr);
+
+    // Coinbase maturity is enforced at the exact 100-block boundary.
     Hash256 coinbase_id{}; coinbase_id.fill(0x22);
     const OutPoint coinbase{coinbase_id, 0};
     assert(set.add_coin(coinbase, Coin{5'000, {0x51}, 150, true}));
@@ -69,6 +93,23 @@ int main() {
                                                    immature_undo, &error));
     assert(error == UtxoError::immature_coinbase);
     assert(set.find(coinbase) != nullptr);
+
+    Transaction mature;
+    mature.inputs.push_back(TransactionInput{coinbase_id, 0, {}, 0xFFFFFFFFU});
+    mature.outputs.push_back(TransactionOutput{4'000, {0x51}});
+    TransactionUndo mature_undo;
+    const auto mature_fee = set.apply_transaction_accounting_only(
+        mature, 250, mature_undo, &error);
+    assert(mature_fee && *mature_fee == 1'000);
+    assert(set.disconnect_transaction(mature_undo, &error));
+    assert(set.find(coinbase) != nullptr);
+
+    // An empty undo record must never mutate the set.
+    TransactionUndo invalid_undo;
+    const auto size_before_invalid_undo = set.size();
+    assert(!set.disconnect_transaction(invalid_undo, &error));
+    assert(error == UtxoError::invalid_undo);
+    assert(set.size() == size_before_invalid_undo);
 
     std::cout << "ARVION UTXO accounting tests passed\n";
 }
