@@ -43,14 +43,11 @@ See [ARVION vs. Bitcoin](docs/ARVION_VS_BITCOIN.md) for a factual design compari
 
 ## Development status
 
-The default `main` branch contains early C++20 P2P framing, peer registry, mempool scaffolding, and build/test infrastructure. Newer networking work is being reviewed separately:
+The default `main` branch contains early C++20 P2P framing, peer registry, mempool scaffolding, cross-platform TCP transport, and caller-driven peer heartbeat coordination. The v0.10 networking work has been merged in [pull request #6](https://github.com/amini89/ARVION-Core/pull/6).
 
-- [Latest networking development: v0.10 pull request](https://github.com/amini89/ARVION-Core/pull/6) — TCP peer management and caller-driven heartbeat coordination.
 - [Project roadmap and public-testnet prerequisites](https://github.com/amini89/ARVION-Core/issues/4).
 - [Protocol draft](docs/P2P_PROTOCOL.md).
 - [Changelog](CHANGELOG.md).
-
-The v0.10 pull request is not yet merged into `main`. Features described there are proposed development work until merged and released.
 
 ### Implemented in the current codebase
 
@@ -58,6 +55,7 @@ The v0.10 pull request is not yet merged into `main`. Features described there a
 - P2P message framing with network magic, command, payload length, and CRC32 corruption detection.
 - Initial peer endpoint registry and bounded in-memory mempool container.
 - Cross-platform blocking TCP transport and basic protocol message helpers.
+- Peer session tracking and caller-driven PING/PONG heartbeat coordination with timeout removal.
 - Ubuntu and Windows GitHub Actions build/test workflow.
 
 ### Not implemented yet
@@ -92,7 +90,7 @@ On Windows, CMake links Winsock through the project configuration.
 ## Get involved
 
 - **Developers:** read [CONTRIBUTING.md](CONTRIBUTING.md) and open a focused issue or pull request.
-- **Protocol reviewers:** review [P2P_PROTOCOL.md](docs/P2P_PROTOCOL.md) and propose changes with rationale and test cases.
+- **Protocol reviewers:** review [P2P_PROTOCOL.md](P2P_PROTOCOL.md) and propose changes with rationale and test cases.
 - **New visitors:** start with [What is ARVION?](docs/OVERVIEW.md), [tokenomics](docs/TOKENOMICS.md), and the [FAQ](docs/FAQ.md).
 - **Follow development:** watch the repository and review the public roadmap.
 
