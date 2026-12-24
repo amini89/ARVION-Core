@@ -1,18 +1,25 @@
 # ARVION Merkle tree — draft v0.14
 
-This module defines the deterministic Merkle-root construction over transaction IDs. It is a data-commitment primitive only; it does not validate transactions or blocks.
+This module computes a deterministic Merkle commitment over raw 32-byte transaction IDs. It is not a transaction or block validator.
 
 ## Construction
 
-- Each leaf is the raw 32-byte transaction ID returned by the v0.13 transaction-ID function.
-- Concatenate each adjacent pair as 64 bytes: left hash followed by right hash.
-- Hash each 64-byte pair with SHA256d (SHA-256 applied twice).
-- If a level contains an odd number of hashes, duplicate its final hash.
+- Leaves are raw 32-byte transaction IDs.
+- Concatenate adjacent hashes as left || right (64 bytes).
+- Hash each pair with SHA256d.
+- Duplicate the final hash when a level has an odd number of entries.
 - Repeat until one 32-byte root remains.
-- An empty transaction list is invalid. A one-transaction tree returns that transaction ID unchanged.
+- Empty input and more than 100,000 leaves are rejected.
+- A one-leaf tree returns that leaf unchanged.
 
-All hashes are raw digest bytes in the API. Any human-readable hexadecimal byte-order convention must be specified separately.
+## Mutation detection
+
+At every existing level, equal adjacent pairs are detected before synthetic odd-leaf duplication. The result carries a `mutated` flag. A block validator must reject a mutated tree: otherwise lists such as [a,b,c] and [a,b,c,c] can produce the same root under duplicate-last construction.
+
+## Hash representation
+
+The API consumes and returns raw digest bytes. Human-readable hexadecimal display order is a separate presentation convention and must not be confused with consensus byte order.
 
 ## Scope and limitations
 
-This module does not construct block bodies, prove transaction inclusion, detect duplicate transaction IDs, validate coinbase placement, or verify a block header's Merkle root. Those checks belong to later block-validation work. The algorithm and its test vectors are consensus-sensitive and must be independently reviewed before testnet use.
+This module does not construct block bodies, prove inclusion, validate transaction IDs, detect all duplicate transactions, validate coinbase placement, or verify a block header's Merkle root. These checks belong in later consensus validation. The algorithm and test vectors require independent review before testnet use.
