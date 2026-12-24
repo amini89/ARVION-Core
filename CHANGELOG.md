@@ -2,6 +2,11 @@
 
 All notable project changes are documented here.
 
+## [Unreleased]
+
+### Design
+- Added a v0.16 transaction-authorization proposal defining a fail-closed secp256k1 signature template and a per-input signature-hash preimage. This is documentation only; no signature verification is implemented or activated.
+
 ## [0.15.0] - 2026-12-24
 
 ### Added
