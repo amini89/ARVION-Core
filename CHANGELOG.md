@@ -2,6 +2,17 @@
 
 All notable project changes are documented here.
 
+## [0.14.0] - 2026-12-24
+
+### Added
+- Deterministic SHA256d Merkle-root construction over transaction IDs.
+- Odd-level duplicate-last handling and empty-tree rejection.
+- Fixed Merkle-root test vector and single-leaf behavior tests.
+
+### Limitations
+- Merkle roots are not yet integrated with block bodies or block validation.
+- Transaction validity, duplicate transaction IDs, and coinbase placement remain out of scope.
+
 ## [0.13.0] - 2026-12-24
 
 ### Added
