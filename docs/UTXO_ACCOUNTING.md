@@ -1,8 +1,8 @@
-# ARVION UTXO accounting, authorization, and undo model — draft v0.18
+# ARVION UTXO accounting, authorization, and block connection — draft v0.21
 
-This is an experimental in-memory UTXO implementation. It is not a complete block connector or production consensus engine.
+This is an experimental in-memory UTXO implementation. It is not a production node or complete consensus engine.
 
-## Accounting rules
+## Transaction accounting and authorization
 
 - Outpoints are raw transaction-ID and output-index pairs.
 - Every input must resolve to an existing unspent coin.
@@ -10,48 +10,39 @@ This is an experimental in-memory UTXO implementation. It is not a complete bloc
 - Input and output sums are bounded by 21,000,000 ARV in atomic units.
 - Input value must cover output value; the difference is the fee.
 - Coinbase outputs require 100 confirmations under the current proposal.
-- Locking scripts are bounded by the transaction protocol's maximum script size at the UTXO boundary.
-- Active transaction IDs and all output outpoints created on the active state are tracked, including outputs that have since been spent.
+- Locking scripts are bounded at the UTXO boundary.
+- Active transaction IDs and all output outpoints created on the active state remain tracked after spending, preventing txid reuse and historical outpoint recreation.
+- The validated transaction path verifies each v1 signature against the actual spent coin before accounting. The accounting-only method remains a low-level primitive and is not transaction validation.
 
-## Validated transaction path
+## Atomic block connection (v0.21 draft)
 
-`UtxoSet::apply_transaction` is the intended experimental path for an ordinary v1 spend:
+`UtxoSet::connect_block` requires the caller to supply the expected height and previous block hash. It then:
 
-1. Checks canonical transaction structure and size.
-2. Resolves every input from the local UTXO state.
-3. Rejects duplicate or missing inputs and immature coinbase spends.
-4. Verifies each input signature against the actual referenced coin using the v0.16 secp256k1 verifier.
-5. Validates the fixed v1 output locking template and monetary range.
-6. Commits accounting only after all checks pass.
+1. Checks the header linkage against those expected values.
+2. Enforces canonical block serialization and the 4 MiB block limit.
+3. Verifies transaction-ID uniqueness and the Merkle commitment.
+4. Validates the single coinbase transaction at index zero and its fixed height commitment.
+5. Copies the current in-memory UTXO, txid, outpoint, and revision state into a private staging set.
+6. Adds coinbase outputs to the staged set as immature coinbase coins.
+7. Validates and applies each regular transaction in block order, verifying signatures and deriving fees from the trusted UTXO state.
+8. Enforces the coinbase output ceiling of subsidy plus the derived total fees.
+9. Swaps the staged state into the live set only after every check succeeds.
 
-It does not interpret `lock_time` or `sequence`, validate coinbase creation or block rewards, or perform complete block validation.
+Any failure discards the staged copy and leaves the original state unchanged. This allows ordered same-block dependencies between regular transactions. Spending a coinbase output in the same block is rejected by the 100-block maturity rule.
 
-## Accounting-only primitive
+## Block undo and disconnect
 
-`UtxoSet::apply_transaction_accounting_only` deliberately skips signature and script authorization checks. It is a low-level testing/internal primitive and must not be used as a peer, RPC, mempool, or block-admission path.
+- `BlockUndo` is opaque and bound to the originating UTXO-set owner and exact revision.
+- It stores the coinbase transaction identity/outpoints and the per-transaction undo records.
+- `disconnect_block` first works on another staged copy, disconnects regular transactions in reverse order, then removes the coinbase outputs and restores the parent revision.
+- Cross-set, stale, copied/replayed, and out-of-order block undo records are rejected.
+- If any inner undo check fails, the live set is unchanged.
 
-## Undo model (v0.18 draft)
+## Remaining limitations
 
-- `TransactionUndo` is no longer an aggregate; its contents are private and readable only by `UtxoSet`. Callers can test validity with `is_valid()`, but cannot normally construct or mutate its transaction ID, spent coins, created outputs, or revision metadata.
-- Every `UtxoSet` receives a process-local owner identifier. Undo records are bound to that exact set and cannot be consumed by another set.
-- Every successful state mutation advances a revision token. Applying a transaction records the parent and resulting revision. Disconnect requires that the record belongs to this set and its resulting revision is the current tip.
-- Disconnect restores the parent revision. This makes dependent transactions disconnect only in reverse application order. The next revision counter is monotonic, so a copied or replayed old undo cannot become valid again after a later transaction is applied.
-- Trusted `add_coin` mutations also advance the revision and invalidate older undo records, because those mutations have no corresponding undo record.
-- Active transaction IDs remain reserved while their transactions are on the active state, even after every output is spent. Disconnect removes that transaction ID from the active set.
-- Every output outpoint created on the active state remains recorded after spending. This prevents a trusted insertion from recreating a spent outpoint. Disconnect removes the transaction's created outpoints only when rolling back that transaction.
-- Undo validation stages all restoration data before changing live state. It checks set ownership, current revision, transaction identity, output-index ordering, uniqueness, coin ranges, script size, and the presence of the created outputs.
+- The caller supplies the expected parent hash and height; this module does not maintain the canonical chain tip or perform fork choice.
+- Header timestamp history, median-time-past, future-time limits, compact-target decoding, difficulty adjustment, and proof-of-work verification are not implemented.
+- State is in-memory only. Persistent transactional storage, crash recovery, block-index management, chain selection, and reorganization orchestration remain future work.
+- No independent consensus audit or public testnet activation has occurred.
 
-This protects against ordinary caller mutation, cross-set use, stale/replayed records, and out-of-order disconnects. It is not a cryptographic proof against memory corruption or malicious code inside the process. The in-memory implementation is not thread-safe.
-
-## Trusted initialization hook
-
-`UtxoSet::add_coin` is explicitly a trusted initialization hook. It validates value range, script size, and outpoint uniqueness, but it does not prove that the coin was created by a valid block or transaction. It must not be exposed as an untrusted RPC or peer operation.
-
-## Remaining consensus and production work
-
-- A full block connector must validate coinbase placement, subsidy plus fees, duplicate transactions, block-wide spent-output conflicts, timestamps, targets, and proof of work before applying any state changes.
-- A persistent database must atomically commit block state and undo data, survive crashes, and support deterministic recovery.
-- Chain selection and reorganization must use the reverse-order undo guarantees and be tested across multi-block forks.
-- Add fuzzing, fault-injection/allocation-failure tests, resource limits, independent code review, and consensus test vectors before public testnet use.
-
-ARVION remains a pre-launch research prototype. This module is not evidence that a live network or mineable coin exists.
+`add_coin` remains a trusted initialization hook. It does not validate coin provenance and must not be exposed as an untrusted peer or RPC operation.
