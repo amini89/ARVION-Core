@@ -214,6 +214,12 @@ sha256(std::span<const std::uint8_t> bytes) {
 
 } // namespace
 
+std::optional<Hash256> compute_sha256d(std::span<const std::uint8_t> bytes) {
+    const auto first = sha256(bytes);
+    if (!first) return std::nullopt;
+    return sha256(*first);
+}
+
 std::optional<std::vector<std::uint8_t>>
 encode_transaction(const Transaction& transaction) {
     TransactionError error = TransactionError::none;
@@ -342,9 +348,7 @@ decode_transaction(std::span<const std::uint8_t> bytes, TransactionError* error)
 std::optional<Hash256> compute_transaction_id(const Transaction& transaction) {
     const auto encoded = encode_transaction(transaction);
     if (!encoded) return std::nullopt;
-    const auto first = sha256(*encoded);
-    if (!first) return std::nullopt;
-    return sha256(*first);
+    return compute_sha256d(*encoded);
 }
 
 } // namespace arvion::chain
