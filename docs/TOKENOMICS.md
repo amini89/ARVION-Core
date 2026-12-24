@@ -46,4 +46,4 @@ ARVION has no verified exchange listing, market price, liquidity, or operating h
 
 The monetary policy should be versioned, reviewed publicly, and tested before any public testnet. Any change to supply, subsidy, halving, or founder allocation must be documented with rationale and consensus test vectors.
 
-See [the project README](../README.md), [development changelog](../CHANGELOG.md), and [public-testnet roadmap](https://github.com/amini89/ARVION-Core/issues/4).
+See [the project README](../README.md), [block header format](BLOCK_FORMAT.md), [development changelog](../CHANGELOG.md), and [public-testnet roadmap](https://github.com/amini89/ARVION-Core/issues/4).
