@@ -293,6 +293,34 @@ make_genesis_block(std::span<const std::uint8_t> founder_locking_script,
 }
 
 std::optional<Hash256>
+compute_kawpow_header_hash(const BlockHeader& header, BlockError* error) {
+    set_error(error, BlockError::none);
+    if (validate_block_header_structure(header) != HeaderValidationError::none) {
+        set_error(error, BlockError::invalid_header);
+        return std::nullopt;
+    }
+
+    // Field order follows the KAWPOW input convention: version, previous hash,
+    // Merkle root, time, compact target, height. Nonce and mix hash are excluded.
+    std::array<std::uint8_t, 88> preimage{};
+    write_u32_le(preimage.data(), header.version);
+    std::copy(header.previous_block_hash.begin(), header.previous_block_hash.end(),
+              preimage.begin() + 4);
+    std::copy(header.merkle_root.begin(), header.merkle_root.end(),
+              preimage.begin() + 36);
+    write_u64_le(preimage.data() + 68, header.timestamp);
+    write_u32_le(preimage.data() + 76, header.compact_target);
+    write_u64_le(preimage.data() + 80, header.height);
+
+    const auto hash = compute_sha256d(preimage);
+    if (!hash) {
+        set_error(error, BlockError::hash_unavailable);
+        return std::nullopt;
+    }
+    return hash;
+}
+
+std::optional<Hash256>
 compute_block_id(const BlockHeader& header, BlockError* error) {
     set_error(error, BlockError::none);
     if (validate_block_header_structure(header) != HeaderValidationError::none) {
