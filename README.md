@@ -50,6 +50,7 @@ The default `main` branch contains early C++20 P2P framing, peer registry, mempo
 - [Tokenomics and integer issuance rules](docs/TOKENOMICS.md).
 - [Block header format draft](docs/BLOCK_FORMAT.md).
 - [Merkle tree format draft](docs/MERKLE_TREE.md).
+- [Merkle tree format draft](docs/MERKLE_TREE.md).
 - [Transaction format draft](docs/TRANSACTION_FORMAT.md).
 - [Changelog](CHANGELOG.md).
 
@@ -63,7 +64,7 @@ The default `main` branch contains early C++20 P2P framing, peer registry, mempo
 - Fixed-point ARV subsidy and cumulative issuance helpers; not yet integrated into block validation.
 - Canonical 96-byte block-header serialization and structural checks; not yet connected to block hashing or proof-of-work.
 - Canonical transaction serialization and SHA256d transaction IDs; not yet integrated with UTXO validation or block bodies.
-- Deterministic SHA256d Merkle-root construction; not yet integrated with block validation.
+- Deterministic SHA256d Merkle-root construction with mutation detection; not yet integrated with block validation.
 - Ubuntu and Windows GitHub Actions build/test workflow.
 
 ### Not implemented yet
