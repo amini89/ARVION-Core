@@ -7,7 +7,7 @@ namespace arvion::net {
 namespace {
 bool valid_endpoint(const std::string& endpoint) {
     return !endpoint.empty() && endpoint.size() <= 255 &&
-           endpoint.find_first_of("\\r\\n\\t ") == std::string::npos;
+           endpoint.find_first_of("\r\n\t ") == std::string::npos;
 }
 } // namespace
 
