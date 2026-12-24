@@ -2,6 +2,19 @@
 
 All notable project changes are documented here.
 
+## [0.6.0] - 2026-12-24
+
+### Added
+- Cross-platform blocking TCP client and listener for IPv4/IPv6.
+- Framed message send/receive over TCP with payload-size checks.
+- Protocol version, PING, and PONG payload helpers.
+- Loopback TCP integration test.
+- GitHub Actions build/test matrix for Ubuntu and Windows.
+
+### Limitations
+- No encryption, peer authentication, I/O deadlines, peer discovery, or public-network hardening.
+- No transaction/block relay, persistent storage, or chain synchronization.
+
 ## [0.5.0] - 2026-12-24
 
 ### Added
@@ -11,7 +24,7 @@ All notable project changes are documented here.
 - CMake build and test scaffolding.
 - P2P protocol draft documentation.
 
-### Not implemented yet
+### Not implemented
 - TCP/UDP socket transport and peer discovery.
 - Authenticated peer handshake and anti-eclipse protections.
 - Persistent mempool and chain database.
