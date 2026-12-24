@@ -1,6 +1,6 @@
-# ARVION P2P protocol — draft v0.8
+# ARVION P2P protocol — draft v0.9
 
-Provisional message envelope, blocking TCP transport, peer heartbeat state, and bounded per-socket I/O timeouts. Not production-ready.
+Provisional message envelope, blocking TCP transport, peer heartbeat state, bounded per-socket I/O timeouts, and a synchronous multi-peer connection owner. Not production-ready.
 
 ## Frame layout
 
@@ -32,10 +32,22 @@ The `PeerSessions` component maintains at most 64 endpoint sessions in memory. A
 
 These deadlines do not cover DNS lookup, TCP connection establishment, or listener accept. Callers must treat timeout as a transport failure and close/retry the socket according to their policy.
 
+## v0.9 multi-peer manager
+
+`PeerNetwork` owns up to 64 established `TcpSocket` objects, indexed by a caller-provided endpoint label. Adding a peer requires an open socket and successfully applies the manager's configured send/receive timeout. The manager supports:
+
+- `add_peer(endpoint, socket)` with duplicate and capacity checks.
+- `send_to(endpoint, message)` and `receive_from(endpoint)`.
+- `broadcast(message)` to all currently registered peers.
+- `remove_peer(endpoint)` and a sorted endpoint snapshot.
+
+The manager is deliberately synchronous and does not create threads. Callers control when to poll peers and must avoid concurrent access to the same manager/socket. A failed send is reported but does not silently remove the peer. Receive returns an empty optional on timeout or transport failure; the caller should then decide whether to remove the connection. The endpoint label is not an authenticated network identity.
+
 ## Security limitations
 
 - No encryption, peer authentication, identity keys, or authenticated handshake.
 - No peer discovery, address gossip, rate limiting, peer scoring, or eclipse/Sybil defenses.
 - No block relay, transaction relay, persistent storage, or chain synchronization.
+- DNS, TCP connect, and listener accept still have no operation deadlines.
 - Do not expose this prototype to the public internet or use it for real funds.
 - Before public testnet, add authenticated peer identity, network/chain identifiers, connection limits, bounded connect/accept operations, fuzzing, and adversarial tests.
