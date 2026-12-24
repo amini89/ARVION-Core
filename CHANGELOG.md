@@ -5,6 +5,18 @@ All notable project changes are documented here.
 ## [Unreleased]
 
 ### Added
+- v0.21 staged atomic block connection with expected-height and previous-block-hash checks.
+- Full block serialization, unique transaction-ID/Merkle, and coinbase validation before state transition.
+- Sequential validation and application of regular transactions against a staged UTXO view, including same-block dependencies and coinbase maturity.
+- Fee aggregation from verified UTXO spends and enforcement of coinbase subsidy-plus-fees cap.
+- Opaque block undo records and atomic reverse-order block disconnect, including coinbase output removal.
+- Tests for successful dependent transactions, wrong parent, overclaiming coinbase, invalid later signature, coinbase maturity, cross-set undo, and full rollback.
+
+### Limitations
+- The connector does not yet verify proof of work, difficulty, timestamp history, or maintain a canonical active-chain tip; the caller supplies the expected parent and height.
+- State remains in-memory and single-process; persistent storage, crash recovery, chain selection, and independent consensus audit are still required.
+
+### Added
 - v0.20 fixed coinbase input format with a null previous outpoint, final sequence, and an eight-byte little-endian block-height commitment.
 - Block checks requiring exactly one coinbase transaction at index zero and rejecting null-prevout inputs in regular transactions.
 - Coinbase output script/value checks and reward-cap validation against the existing integer subsidy schedule plus caller-supplied validated fees.

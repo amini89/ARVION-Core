@@ -39,7 +39,10 @@ enum class BlockError {
     coinbase_height_mismatch,
     null_prevout_in_regular_transaction,
     coinbase_reward_exceeded,
-    money_range
+    money_range,
+    chain_link_mismatch,
+    transaction_validation_failed,
+    invalid_block_undo
 };
 
 // Canonical wire format: 96-byte header, CompactSize transaction count,

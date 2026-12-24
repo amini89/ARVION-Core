@@ -1,6 +1,6 @@
 #pragma once
 
-#include "arvion/chain/transaction.hpp"
+#include "arvion/chain/block.hpp"
 
 #include <cstddef>
 #include <limits>
@@ -66,6 +66,25 @@ private:
     bool valid_{false};
 };
 
+class BlockUndo {
+public:
+    BlockUndo() = default;
+    [[nodiscard]] bool is_valid() const noexcept { return valid_; }
+
+private:
+    friend class UtxoSet;
+
+    Hash256 block_id_{};
+    Hash256 coinbase_transaction_id_{};
+    std::vector<OutPoint> coinbase_created_;
+    std::vector<TransactionUndo> transactions_;
+    std::uint64_t owner_id_{0};
+    std::uint64_t parent_revision_{0};
+    std::uint64_t coinbase_applied_revision_{0};
+    std::uint64_t applied_revision_{0};
+    bool valid_{false};
+};
+
 // Experimental in-memory UTXO state. Undo records are opaque, set-bound, and
 // revision-ordered. This is not a persistent or complete block-consensus engine.
 class UtxoSet {
@@ -95,6 +114,19 @@ public:
                                       std::uint64_t spend_height,
                                       TransactionUndo& undo,
                                       UtxoError* error = nullptr);
+
+    // Connects a complete block against the expected parent and height.
+    // All work is staged; failures leave this UTXO set unchanged.
+    [[nodiscard]] BlockError connect_block(const Block& block,
+                                           std::uint64_t expected_height,
+                                           const Hash256& expected_previous_hash,
+                                           BlockUndo& undo,
+                                           UtxoError* utxo_error = nullptr);
+
+    // Atomically disconnects the most recently connected block. Later blocks
+    // must be disconnected first.
+    [[nodiscard]] bool disconnect_block(BlockUndo& undo,
+                                        UtxoError* error = nullptr);
 
     // Reverses a previously applied transaction. The undo record is consumed
     // only on success.
