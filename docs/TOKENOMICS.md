@@ -10,24 +10,27 @@ This document describes the current **proposed** ARVION monetary design. It is a
 | Ticker | ARV |
 | Maximum supply | 21,000,000 ARV |
 | Founder allocation | 2,100,000 ARV (10%) |
-| Mining allocation | 18,900,000 ARV (90%) |
+| Maximum mining allocation | 18,900,000 ARV (90%) |
 | Initial block subsidy | 45 ARV |
+| Atomic units | 100,000,000 per ARV |
 | Target block time | 10 minutes |
 | Halving interval | 210,000 blocks |
 | Consensus | Proof of Work |
 | Intended GPU algorithm | KAWPOW (not implemented) |
 
-## Proposed issuance model
+## Integer subsidy schedule
 
-The design proposes a 45 ARV block subsidy, halved every 210,000 blocks. At a ten-minute target interval, 210,000 blocks represent approximately four years.
+The current prototype now includes a deterministic monetary helper in `include/arvion/consensus/monetary.hpp`. Block heights are zero-based. The first 210,000 blocks receive 45 ARV each; the subsidy is halved at heights 210,000, 420,000, and every subsequent 210,000-block boundary.
 
-If each era's subsidy is exactly half the previous era and fractional-unit rounding is handled without creating extra supply, the geometric-series target for mining issuance is 18.9 million ARV. Combined with a proposed 2.1 million ARV founder allocation, the intended maximum is 21 million ARV.
+All amounts are represented as integer atomic units (1 ARV = 100,000,000 units). Each halving rounds down to the nearest atomic unit. This avoids floating-point arithmetic and prevents rounding upward from creating excess supply.
 
-The exact integer arithmetic, smallest denomination, subsidy calculation, genesis allocation, and behavior after repeated halvings must be implemented and covered by deterministic consensus test vectors before this schedule can be considered final.
+With this exact integer rule, the final nonzero era pays 1 atomic unit per block. The following era pays zero. Summing all eras produces **18,899,999.979 ARV** in scheduled mining issuance, leaving **0.021 ARV** of the 18.9 million ARV mining allocation unissued due to integer round-down. Adding the proposed 2.1 million ARV founder allocation gives a maximum scheduled total of **20,999,999.979 ARV**. The 21 million ARV figure is a hard upper cap, not a promise that every atomic unit will be issued.
+
+The helper functions currently calculate subsidy and cumulative scheduled issuance only. They are not yet wired into block validation, chain state, genesis construction, or transaction accounting. These integration points require consensus tests before the rules can be considered production-ready.
 
 ## Founder allocation disclosure
 
-The current proposal reserves 10% of the maximum supply (2.1 million ARV) for the founder allocation. This is a proposed allocation, not proof that coins have been created, distributed, locked, vested, or placed in a wallet. A final specification should publish the genesis allocation, destination, vesting or lockup policy (if any), and independent verification procedure before launch.
+The current proposal reserves 10% of the maximum supply (2.1 million ARV) for the founder allocation. This is an accounting parameter only: no coins have been created, distributed, locked, vested, or placed in a wallet. A final specification should publish the genesis allocation, destination, vesting or lockup policy (if any), and independent verification procedure before launch.
 
 ## Mining and rewards
 
