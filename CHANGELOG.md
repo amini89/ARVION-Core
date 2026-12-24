@@ -2,6 +2,16 @@
 
 All notable project changes are documented here.
 
+## [0.15.0] - 2026-12-24
+
+### Added
+- In-memory UTXO accounting with outpoint lookup and duplicate-input rejection.
+- Bounded input/output value accounting, fee calculation, and 100-block coinbase maturity.
+- Reversible transaction application with undo records for future chain reorganizations.
+
+### Limitations
+- No script execution, signature validation, lock-time semantics, coinbase creation, persistent storage, or full block validation.
+
 ## [0.14.0] - 2026-12-24
 
 ### Added
