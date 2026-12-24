@@ -1,0 +1,30 @@
+name: Protocol proposal
+description: Propose a protocol, consensus, or network design change
+title: "[Proposal]: "
+labels: ["enhancement", "protocol"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and motivation
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed design
+      description: Include wire-format, consensus, compatibility, and migration details where relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: risks
+    attributes:
+      label: Security and failure modes
+    validations:
+      required: true
+  - type: textarea
+    id: tests
+    attributes:
+      label: Validation plan
+    validations:
+      required: true
