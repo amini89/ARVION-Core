@@ -29,7 +29,7 @@ This repository is the canonical source for ARVION Core, an independent C++20 Pr
 
 ## Current development stage
 
-ARVION is a pre-launch software prototype. The current default branch contains early message framing, TCP networking scaffolding, peer registry, and mempool container code. The latest peer-network heartbeat work is available for review in [pull request #6](https://github.com/amini89/ARVION-Core/pull/6) and is not yet merged into `main`.
+ARVION is a pre-launch software prototype. The default `main` branch now includes early message framing, TCP networking scaffolding, peer registry, mempool container code, and the v0.10 caller-driven peer heartbeat coordinator merged in [pull request #6](https://github.com/amini89/ARVION-Core/pull/6).
 
 The following are not available:
 
