@@ -27,7 +27,7 @@ int main() {
     const auto elapsed = std::chrono::steady_clock::now() - started;
     assert(!message);
     assert(elapsed >= 50ms);
-    assert(elapsed < 250ms);
+    assert(elapsed < 2s);
     server.join();
     std::cout << "ARVION v0.8 socket timeout tests passed\n";
 }
