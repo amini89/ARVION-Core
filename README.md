@@ -18,14 +18,24 @@ ARVION is an independent Proof-of-Work blockchain research project written in C+
 
 ## Current development scope
 
-- P2P message frame with a 1 MiB payload limit and CRC32 corruption check.
+- P2P message framing with a 1 MiB payload limit and CRC32 corruption check.
 - Local peer endpoint registry (not a peer discovery service).
 - Bounded in-memory mempool container (does not validate transactions).
 - Blocking TCP connect/listen/accept and framed message transport.
-- Initial protocol version, PING, and PONG payload helpers.
-- Loopback TCP integration test and Ubuntu/Windows CI workflow.
+- Protocol version, PING, and PONG payload helpers.
+- Bounded in-memory peer heartbeat/session tracker (maximum 64 sessions).
+- Configurable per-socket send and receive timeouts, from 1 ms to 24 hours.
+- Bounded `PeerNetwork` owner for up to 64 established TCP peer sockets.
+- Per-peer send/receive, ordered endpoint listing, removal, and message broadcast.
+- `PeerHeartbeat` coordinator integrating peer sessions with TCP message transport.
+- Caller-driven PING scheduling, matching PONG acknowledgement, and timed-out peer removal.
+- Loopback integration tests for three connected peers and heartbeat timeout handling.
 
-**Important:** this repository does not yet implement authenticated/encrypted peer connections, connection deadlines, peer discovery, block synchronization, production transaction validation, KAWPOW verification/mining, or a secure wallet. Do not expose this prototype to untrusted networks or use it to store or transfer real funds.
+The v0.10 heartbeat coordinator is synchronous. The application must call `tick()`, receive messages through `receive_from()`, and pass them to `handle_message()`. It does not create background threads or automatically poll sockets. The PING nonce is a process-local counter, not a cryptographic challenge. The caller must serialize access.
+
+DNS resolution, TCP connect, and listener accept still do not have deadlines.
+
+**Important:** this repository does not yet implement authenticated/encrypted peer connections, peer discovery, block synchronization, production transaction validation, KAWPOW verification/mining, or a secure wallet. Do not expose this prototype to untrusted networks or use it to store or transfer real funds.
 
 ## Build and test
 

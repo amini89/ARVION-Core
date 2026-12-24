@@ -2,6 +2,51 @@
 
 All notable project changes are documented here.
 
+## [0.10.0] - 2026-12-24
+
+### Added
+- Synchronous `PeerHeartbeat` coordinator joining TCP connections and peer-session state.
+- Caller-driven PING scheduling with per-peer outstanding nonce tracking.
+- PONG validation and acknowledgement; incoming PING messages receive PONG replies.
+- Automatic removal of peers whose outstanding heartbeat exceeds the configured timeout.
+- Loopback integration test covering successful PONG and unresponsive-peer removal.
+
+### Limitations
+- No background thread or socket polling loop; the application drives the coordinator.
+- PING nonce is a process-local counter, not a cryptographic authentication mechanism.
+- DNS, TCP connect, and listener accept still have no operation deadlines.
+
+## [0.9.0] - 2026-12-24
+
+### Added
+- Bounded `PeerNetwork` that owns up to 64 established TCP peer sockets.
+- Per-peer framed send/receive, broadcast, endpoint listing, and removal.
+- Configurable socket I/O timeout applied when a connection joins the manager.
+- Three-peer loopback integration test.
+
+### Limitations
+- Synchronous manager; no background event loop, peer discovery, authentication, heartbeat scheduling, or automatic reconnect.
+- DNS, connect, and accept operations remain without deadlines.
+
+## [0.8.0] - 2026-12-24
+
+### Added
+- Cross-platform per-socket send and receive timeouts.
+- Timeout configuration validation (1 ms to 24 hours).
+- Loopback integration test proving a silent peer cannot block receive indefinitely.
+
+### Limitations
+- DNS resolution, TCP connect, and listener accept still have no deadlines.
+- Timeouts are configured per socket; the heartbeat tracker does not yet schedule PINGs or close connections.
+
+## [0.7.0] - 2026-12-24
+
+### Added
+- Bounded peer-session registry (maximum 64 sessions).
+- Per-peer outstanding PING nonce tracking and matching PONG acknowledgement.
+- Deterministic heartbeat timeout queries and sorted timed-out peer lists.
+- Unit tests for capacity, endpoint validation, nonce matching, timeout boundaries, and removal.
+
 ## [0.6.0] - 2026-12-24
 
 ### Added
@@ -11,10 +56,6 @@ All notable project changes are documented here.
 - Loopback TCP integration test.
 - GitHub Actions build/test matrix for Ubuntu and Windows.
 
-### Limitations
-- No encryption, peer authentication, I/O deadlines, peer discovery, or public-network hardening.
-- No transaction/block relay, persistent storage, or chain synchronization.
-
 ## [0.5.0] - 2026-12-24
 
 ### Added
@@ -23,14 +64,6 @@ All notable project changes are documented here.
 - Bounded in-memory mempool interface with duplicate transaction-ID rejection.
 - CMake build and test scaffolding.
 - P2P protocol draft documentation.
-
-### Not implemented
-- TCP/UDP socket transport and peer discovery.
-- Authenticated peer handshake and anti-eclipse protections.
-- Persistent mempool and chain database.
-- Block relay and chain synchronization.
-- Production transaction validation and full consensus integration.
-- KAWPOW verifier/miner.
 
 ## [0.4.0] - Historical development note
 - UTXO and Ed25519 prototype work was described in earlier development notes. Verify source and tests before relying on any previous build claims.
