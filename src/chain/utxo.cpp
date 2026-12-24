@@ -342,6 +342,170 @@ bool UtxoSet::disconnect_transaction(TransactionUndo& undo, UtxoError* error) {
     return true;
 }
 
+
+BlockError UtxoSet::connect_block(const Block& block,
+                                  std::uint64_t expected_height,
+                                  const Hash256& expected_previous_hash,
+                                  BlockUndo& undo,
+                                  UtxoError* utxo_error) {
+    set_error(utxo_error, UtxoError::none);
+    if (undo.valid_) return BlockError::invalid_block_undo;
+    if (block.header.height != expected_height ||
+        block.header.previous_block_hash != expected_previous_hash) {
+        return BlockError::chain_link_mismatch;
+    }
+
+    BlockError block_error = BlockError::none;
+    if (!encode_block(block, &block_error)) return block_error;
+    block_error = validate_block_merkle(block);
+    if (block_error != BlockError::none) return block_error;
+    block_error = validate_block_coinbase(block);
+    if (block_error != BlockError::none) return block_error;
+
+    const auto block_id = compute_block_id(block.header, &block_error);
+    if (!block_id) return block_error;
+    const auto coinbase_id = compute_transaction_id(block.transactions.front());
+    if (!coinbase_id) return BlockError::hash_unavailable;
+    if (owner_id_ == 0 ||
+        next_revision_ == std::numeric_limits<std::uint64_t>::max()) {
+        return BlockError::invalid_block_undo;
+    }
+    if (seen_transaction_ids_.contains(*coinbase_id))
+        return BlockError::duplicate_transaction_id;
+
+    // Stage the entire block against a private copy. No live state is changed
+    // until coinbase reward and every regular transaction have passed.
+    UtxoSet staged;
+    staged.owner_id_ = owner_id_;
+    staged.coins_ = coins_;
+    staged.seen_transaction_ids_ = seen_transaction_ids_;
+    staged.known_outpoints_ = known_outpoints_;
+    staged.current_revision_ = current_revision_;
+    staged.next_revision_ = next_revision_;
+
+    BlockUndo prepared;
+    prepared.block_id_ = *block_id;
+    prepared.coinbase_transaction_id_ = *coinbase_id;
+    prepared.owner_id_ = owner_id_;
+    prepared.parent_revision_ = current_revision_;
+
+    const auto& coinbase = block.transactions.front();
+    for (std::size_t i = 0; i < coinbase.outputs.size(); ++i) {
+        if (i > std::numeric_limits<std::uint32_t>::max()) {
+            return BlockError::invalid_coinbase;
+        }
+        const OutPoint outpoint{*coinbase_id, static_cast<std::uint32_t>(i)};
+        const auto& output = coinbase.outputs[i];
+        if (!staged.add_coin(outpoint,
+                             Coin{output.value, output.locking_script,
+                                  block.header.height, true})) {
+            set_error(utxo_error, UtxoError::duplicate_transaction_output);
+            return BlockError::invalid_coinbase;
+        }
+        prepared.coinbase_created_.push_back(outpoint);
+    }
+    prepared.coinbase_applied_revision_ = staged.current_revision_;
+
+    std::uint64_t total_fees = 0;
+    prepared.transactions_.reserve(block.transactions.size() - 1);
+    for (std::size_t i = 1; i < block.transactions.size(); ++i) {
+        TransactionUndo transaction_undo;
+        const auto fee = staged.apply_transaction(
+            block.transactions[i], block.header.height, transaction_undo,
+            utxo_error);
+        if (!fee) return BlockError::transaction_validation_failed;
+        if (*fee > kMaximumMoney - total_fees) {
+            set_error(utxo_error, UtxoError::money_range);
+            return BlockError::money_range;
+        }
+        total_fees += *fee;
+        prepared.transactions_.push_back(std::move(transaction_undo));
+    }
+
+    block_error = validate_coinbase_reward(block, total_fees);
+    if (block_error != BlockError::none) return block_error;
+
+    prepared.applied_revision_ = staged.current_revision_;
+    prepared.valid_ = true;
+
+    coins_.swap(staged.coins_);
+    seen_transaction_ids_.swap(staged.seen_transaction_ids_);
+    known_outpoints_.swap(staged.known_outpoints_);
+    current_revision_ = staged.current_revision_;
+    next_revision_ = staged.next_revision_;
+    undo = std::move(prepared);
+    return BlockError::none;
+}
+
+bool UtxoSet::disconnect_block(BlockUndo& undo, UtxoError* error) {
+    set_error(error, UtxoError::none);
+    if (!undo.valid_ || undo.owner_id_ != owner_id_ ||
+        undo.applied_revision_ != current_revision_ ||
+        undo.coinbase_created_.empty() ||
+        undo.applied_revision_ == undo.parent_revision_) {
+        set_error(error, UtxoError::invalid_undo);
+        return false;
+    }
+
+    // Roll back a private copy so even an unexpected invalid inner undo cannot
+    // leave the live UTXO set half-disconnected.
+    UtxoSet staged;
+    staged.owner_id_ = owner_id_;
+    staged.coins_ = coins_;
+    staged.seen_transaction_ids_ = seen_transaction_ids_;
+    staged.known_outpoints_ = known_outpoints_;
+    staged.current_revision_ = current_revision_;
+    staged.next_revision_ = next_revision_;
+
+    auto transaction_undos = undo.transactions_;
+    for (auto it = transaction_undos.rbegin(); it != transaction_undos.rend(); ++it) {
+        if (!staged.disconnect_transaction(*it, error)) return false;
+    }
+
+    if (staged.current_revision_ != undo.coinbase_applied_revision_ ||
+        !staged.seen_transaction_ids_.contains(undo.coinbase_transaction_id_)) {
+        set_error(error, UtxoError::invalid_undo);
+        return false;
+    }
+
+    std::set<OutPoint> unique_coinbase_outpoints;
+    std::map<OutPoint, Coin> removed_coinbase;
+    for (std::size_t i = 0; i < undo.coinbase_created_.size(); ++i) {
+        const auto& outpoint = undo.coinbase_created_[i];
+        const auto coin = staged.coins_.find(outpoint);
+        if (outpoint.transaction_id != undo.coinbase_transaction_id_ ||
+            outpoint.output_index != i ||
+            !unique_coinbase_outpoints.insert(outpoint).second ||
+            !staged.known_outpoints_.contains(outpoint) ||
+            coin == staged.coins_.end() || !coin->second.coinbase) {
+            set_error(error, UtxoError::invalid_undo);
+            return false;
+        }
+    }
+
+    for (const auto& outpoint : undo.coinbase_created_) {
+        auto node = staged.coins_.extract(outpoint);
+        if (node.empty()) {
+            staged.coins_.merge(removed_coinbase);
+            set_error(error, UtxoError::invalid_undo);
+            return false;
+        }
+        removed_coinbase.insert(std::move(node));
+    }
+    for (const auto& outpoint : undo.coinbase_created_)
+        staged.known_outpoints_.erase(outpoint);
+    staged.seen_transaction_ids_.erase(undo.coinbase_transaction_id_);
+    staged.current_revision_ = undo.parent_revision_;
+
+    coins_.swap(staged.coins_);
+    seen_transaction_ids_.swap(staged.seen_transaction_ids_);
+    known_outpoints_.swap(staged.known_outpoints_);
+    current_revision_ = staged.current_revision_;
+    next_revision_ = staged.next_revision_;
+    undo = BlockUndo{};
+    return true;
+}
+
 const Coin* UtxoSet::find(const OutPoint& outpoint) const noexcept {
     const auto it = coins_.find(outpoint);
     return it == coins_.end() ? nullptr : &it->second;
