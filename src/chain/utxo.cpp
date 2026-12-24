@@ -47,6 +47,11 @@ UtxoSet::apply_transaction(const Transaction& transaction,
         set_error(error, UtxoError::invalid_transaction);
         return std::nullopt;
     }
+    const auto txid = compute_transaction_id(transaction);
+    if (!txid) {
+        set_error(error, UtxoError::hash_unavailable);
+        return std::nullopt;
+    }
     if (seen_transaction_ids_.contains(*txid)) {
         set_error(error, UtxoError::duplicate_transaction_id);
         return std::nullopt;
@@ -148,6 +153,15 @@ UtxoSet::apply_transaction_accounting_only(const Transaction& transaction,
     const auto txid = compute_transaction_id(transaction);
     if (!txid) {
         set_error(error, UtxoError::hash_unavailable);
+        return std::nullopt;
+    }
+    if (seen_transaction_ids_.contains(*txid)) {
+        set_error(error, UtxoError::duplicate_transaction_id);
+        return std::nullopt;
+    }
+    if (owner_id_ == 0 ||
+        next_revision_ == std::numeric_limits<std::uint64_t>::max()) {
+        set_error(error, UtxoError::invalid_undo);
         return std::nullopt;
     }
 
