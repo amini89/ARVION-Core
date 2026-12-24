@@ -42,7 +42,8 @@ enum class UtxoError {
     money_range,
     insufficient_input_value,
     duplicate_transaction_output,
-    invalid_undo
+    invalid_undo,
+    authorization_failed
 };
 
 struct TransactionUndo {
@@ -52,14 +53,23 @@ struct TransactionUndo {
     bool valid{false};
 };
 
-// Accounting-only UTXO state. This class does NOT execute scripts or verify
-// signatures. Callers must perform full consensus/script checks before use.
+// Experimental UTXO state. The validated entry point verifies the fixed v1
+// signature template, but coinbase/block consensus and undo hardening remain open.
 class UtxoSet {
 public:
     // Trusted chain-initialization/block-connection hook. It does not validate
     // the provenance of the coin; only value range and outpoint uniqueness.
     [[nodiscard]] bool add_coin(const OutPoint& outpoint, const Coin& coin);
 
+    // Validates all v1 input signatures and output locking templates, then applies
+    // accounting. Any failure leaves the UTXO set unchanged.
+    [[nodiscard]] std::optional<std::uint64_t>
+    apply_transaction(const Transaction& transaction,
+                      std::uint64_t spend_height,
+                      TransactionUndo& undo,
+                      UtxoError* error = nullptr);
+
+    // Low-level accounting-only primitive. Does not verify signatures/scripts.
     // Applies ordinary (non-coinbase) input/output accounting atomically.
     // Returns the fee in atomic ARV units on success.
     [[nodiscard]] std::optional<std::uint64_t>

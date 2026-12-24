@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <span>
 
 namespace arvion::chain {
 
@@ -19,6 +20,11 @@ enum class AuthorizationError {
     invalid_signature,
     hash_unavailable
 };
+
+// Validates the exact v1 locking template and compressed public key.
+[[nodiscard]] bool
+validate_locking_script(std::span<const std::uint8_t> locking_script,
+                        AuthorizationError* error = nullptr);
 
 // Computes the v1 signature digest for one input. The spent coin MUST come
 // from the trusted UTXO set, not from transaction-supplied data.

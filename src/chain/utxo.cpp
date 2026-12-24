@@ -1,4 +1,5 @@
 #include "arvion/chain/utxo.hpp"
+#include "arvion/chain/authorization.hpp"
 
 #include <limits>
 #include <map>
@@ -19,6 +20,73 @@ bool add_money(std::uint64_t& total, std::uint64_t value) noexcept {
 }
 
 } // namespace
+
+std::optional<std::uint64_t>
+UtxoSet::apply_transaction(const Transaction& transaction,
+                           std::uint64_t spend_height,
+                           TransactionUndo& undo,
+                           UtxoError* error) {
+    set_error(error, UtxoError::none);
+    if (undo.valid || transaction.inputs.empty() || transaction.outputs.empty() ||
+        transaction.inputs.size() > kMaximumTransactionElements ||
+        transaction.outputs.size() > kMaximumTransactionElements ||
+        transaction.version != kTransactionVersion ||
+        !encode_transaction(transaction)) {
+        set_error(error, UtxoError::invalid_transaction);
+        return std::nullopt;
+    }
+
+    std::set<OutPoint> unique_inputs;
+    std::vector<const Coin*> spent_coins;
+    spent_coins.reserve(transaction.inputs.size());
+
+    // Resolve the complete input set before running expensive cryptography.
+    // This gives deterministic missing/duplicate/maturity errors and ensures
+    // every verifier uses a stable, trusted coin snapshot.
+    for (const auto& input : transaction.inputs) {
+        const OutPoint outpoint{input.previous_transaction_id,
+                                input.previous_output_index};
+        if (!unique_inputs.insert(outpoint).second) {
+            set_error(error, UtxoError::duplicate_input);
+            return std::nullopt;
+        }
+        const auto it = coins_.find(outpoint);
+        if (it == coins_.end()) {
+            set_error(error, UtxoError::missing_input);
+            return std::nullopt;
+        }
+        const Coin& coin = it->second;
+        if (coin.coinbase &&
+            (spend_height < coin.height ||
+             spend_height - coin.height < kCoinbaseMaturity)) {
+            set_error(error, UtxoError::immature_coinbase);
+            return std::nullopt;
+        }
+        spent_coins.push_back(&coin);
+    }
+
+    for (std::size_t i = 0; i < spent_coins.size(); ++i) {
+        AuthorizationError auth_error = AuthorizationError::none;
+        if (!verify_input_authorization(transaction, i, *spent_coins[i],
+                                        &auth_error)) {
+            set_error(error, auth_error == AuthorizationError::hash_unavailable
+                                 ? UtxoError::hash_unavailable
+                                 : UtxoError::authorization_failed);
+            return std::nullopt;
+        }
+    }
+
+    for (const auto& output : transaction.outputs) {
+        AuthorizationError auth_error = AuthorizationError::none;
+        if (output.value > kMaximumMoney ||
+            !validate_locking_script(output.locking_script, &auth_error)) {
+            set_error(error, UtxoError::authorization_failed);
+            return std::nullopt;
+        }
+    }
+
+    return apply_transaction_accounting_only(transaction, spend_height, undo, error);
+}
 
 bool UtxoSet::add_coin(const OutPoint& outpoint, const Coin& coin) {
     if (coin.value > kMaximumMoney) return false;

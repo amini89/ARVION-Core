@@ -43,7 +43,7 @@ See [ARVION vs. Bitcoin](docs/ARVION_VS_BITCOIN.md) for a factual design compari
 
 ## Development status
 
-The default `main` branch contains early C++20 P2P framing, peer registry, mempool scaffolding, cross-platform TCP transport, and caller-driven peer heartbeat coordination. The v0.10 networking work has been merged in [pull request #6](https://github.com/amini89/ARVION-Core/pull/6). The v0.11 monetary schedule has been merged in [pull request #9](https://github.com/amini89/ARVION-Core/pull/9). The v0.12 block-header format has been merged. The v0.13 transaction serialization and transaction-ID implementation has been merged. The v0.14 Merkle-tree module has been merged. The v0.15 in-memory UTXO accounting module has been merged. The v0.16 transaction-authorization implementation is under review; it is not an activated network consensus rule.
+The default `main` branch contains early C++20 P2P framing, peer registry, mempool scaffolding, cross-platform TCP transport, and caller-driven peer heartbeat coordination. The v0.10 networking work has been merged in [pull request #6](https://github.com/amini89/ARVION-Core/pull/6). The v0.11 monetary schedule has been merged in [pull request #9](https://github.com/amini89/ARVION-Core/pull/9). The v0.12 block-header format has been merged. The v0.13 transaction serialization and transaction-ID implementation has been merged. The v0.14 Merkle-tree module has been merged. The v0.15 in-memory UTXO accounting module has been merged. The v0.16 transaction-authorization verifier and pinned libsecp256k1 integration have been merged. The v0.17 signature-validated UTXO entry point is under review.
 
 - [Project roadmap and public-testnet prerequisites](https://github.com/amini89/ARVION-Core/issues/4).
 - [Protocol draft](docs/P2P_PROTOCOL.md).
@@ -66,14 +66,15 @@ The default `main` branch contains early C++20 P2P framing, peer registry, mempo
 - Canonical 96-byte block-header serialization and structural checks; not yet connected to block hashing or proof-of-work.
 - Canonical transaction serialization and SHA256d transaction IDs; not yet integrated with UTXO validation or block bodies.
 - Deterministic SHA256d Merkle-root construction with mutation detection; not yet integrated with block validation.
-- Experimental in-memory UTXO accounting with undo records; not yet connected to full transaction/script or block validation.
+- Experimental in-memory UTXO accounting with undo records; a new v0.17 API verifies all v1 input signatures and output templates before accounting, but is not yet connected to mempool/block admission.
+- Per-input v1 secp256k1 ECDSA authorization verification using SHA256d, compressed public keys, and compact low-S signatures.
 - Ubuntu and Windows GitHub Actions build/test workflow.
 
 ### Not implemented yet
 
 - Production Proof-of-Work consensus or KAWPOW verification/mining.
 - Block identifier hashing, target validation, or difficulty adjustment.
-- Per-input v1 secp256k1 ECDSA authorization verification is implemented on the v0.16 review branch; it is not yet integrated into block/mempool admission or activated as network consensus. Full script, coinbase, and block validation remain unimplemented.
+- Per-input v1 secp256k1 ECDSA authorization verification is implemented. A v0.17 UTXO entry point composes input authorization with accounting and validates output templates; block/mempool admission, coinbase creation/reward validation, and full block consensus remain unimplemented.
 - Genesis block, full block validation, chain selection, or reorganization handling.
 - Persistent blockchain storage and network synchronization.
 - Production transaction validation, wallet, or private-key management.

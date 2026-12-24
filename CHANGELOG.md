@@ -4,6 +4,14 @@ All notable project changes are documented here.
 
 ## [Unreleased]
 
+### Added
+- v0.17 UTXO transaction entry point that resolves all inputs first, verifies each signature against the trusted spent coin, validates every output locking template, and only then commits accounting.
+- Atomicity tests for bad signatures on later inputs, missing/duplicate inputs, unsupported outputs, and immature coinbase spends.
+
+### Limitations
+- The accounting-only API remains available as a low-level primitive and must not be used as transaction validation.
+- Undo records are still caller-mutable; see issue #18 before block connection or reorganization use.
+
 ### Design
 - Added a v0.16 transaction-authorization design and an initial verifier for the fixed version-1 secp256k1 ECDSA template. The verifier uses SHA256d, compressed public keys, compact low-S signatures, and a per-input signature preimage. It is not yet integrated into block/mempool admission or activated as network consensus.
 

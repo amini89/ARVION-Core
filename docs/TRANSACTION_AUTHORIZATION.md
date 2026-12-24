@@ -1,8 +1,8 @@
 # ARVION transaction authorization — proposal v0.16
 
-**Status: initial implementation on PR #17; not an activated network consensus rule.**
+**Status: initial verifier merged in PR #17; not an activated network consensus rule.**
 
-This document specifies a deliberately small, fail-closed authorization format. An initial verifier exists on this pull request, but it is not integrated into a complete transaction-validation pipeline and must not be treated as a production consensus rule. Independent review, complete mutation/fuzz tests, and activation/versioning rules remain prerequisites.
+This document specifies a deliberately small, fail-closed authorization format. The initial verifier is merged, but it is not by itself a complete transaction-validation pipeline and must not be treated as a production consensus rule. Independent review, complete mutation/fuzz tests, and activation/versioning rules remain prerequisites.
 
 ## Goals
 
