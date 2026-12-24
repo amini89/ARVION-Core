@@ -109,6 +109,7 @@ private:
 
     std::map<OutPoint, Coin> coins_;
     std::set<Hash256> seen_transaction_ids_;
+    std::set<OutPoint> known_outpoints_;
     std::uint64_t owner_id_{0};
     std::uint64_t current_revision_{0};
     std::uint64_t next_revision_{1};
