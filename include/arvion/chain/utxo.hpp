@@ -1,6 +1,6 @@
 #pragma once
 
-#include "arvion/chain/transaction.hpp"
+#include "arvion/chain/block.hpp"
 
 #include <cstddef>
 #include <limits>
@@ -62,6 +62,25 @@ private:
     std::vector<OutPoint> created_;
     std::uint64_t owner_id_{0};
     std::uint64_t parent_revision_{0};
+    std::uint64_t applied_revision_{0};
+    bool valid_{false};
+};
+
+class BlockUndo {
+public:
+    BlockUndo() = default;
+    [[nodiscard]] bool is_valid() const noexcept { return valid_; }
+
+private:
+    friend class UtxoSet;
+
+    Hash256 block_id_{};
+    Hash256 coinbase_transaction_id_{};
+    std::vector<OutPoint> coinbase_created_;
+    std::vector<TransactionUndo> transactions_;
+    std::uint64_t owner_id_{0};
+    std::uint64_t parent_revision_{0};
+    std::uint64_t coinbase_applied_revision_{0};
     std::uint64_t applied_revision_{0};
     bool valid_{false};
 };
