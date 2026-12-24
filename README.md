@@ -1,33 +1,83 @@
-# ARVION Core
+# ARVION — Open-Source Cryptocurrency & Proof-of-Work Blockchain
 
-**Status: experimental prototype — not a production blockchain or wallet.**
+ARVION is an experimental, open-source cryptocurrency research project exploring an independent **Proof-of-Work (PoW) blockchain** written in **C++20**. Inspired by Bitcoin's fixed-supply model and decentralized digital payments, ARVION plans GPU mining with KAWPOW. This is a pre-launch prototype: the ARV coin, mining rewards, consensus implementation, and exchange listings do not exist yet, and no income or investment return is promised.
 
-ARVION is an independent Proof-of-Work blockchain research project written in C++20.
+[![C++ CI](https://github.com/amini89/ARVION-Core/actions/workflows/ci.yml/badge.svg)](https://github.com/amini89/ARVION-Core/actions/workflows/ci.yml)
 
-## Initial protocol targets
+> **Pre-launch notice:** ARVION is not Bitcoin, is not a Bitcoin fork, and is not currently a mineable or tradable cryptocurrency. Do not send funds to anyone claiming to sell ARV, offer ARV mining, or guarantee ARV income.
 
-| Parameter | Target |
+## What is ARVION?
+
+ARVION aims to become an independent digital currency network for peer-to-peer payments. Its design research explores familiar cryptocurrency concepts—Proof of Work, a capped coin supply, block rewards, halving, GPU mining, and a peer-to-peer node network—while developing a separate codebase.
+
+The project is open source so developers and cryptocurrency researchers can inspect the code, review protocol decisions, report bugs, and contribute to the roadmap.
+
+## Planned cryptocurrency parameters
+
+| Parameter | Current design target |
 |---|---:|
-| Native asset | ARV |
+| Project | ARVION |
+| Ticker symbol | ARV |
+| Network type | Independent blockchain |
+| Consensus | Proof of Work (PoW) |
+| Intended mining algorithm | KAWPOW (planned; not implemented) |
+| Intended mining hardware | GPU (planned) |
 | Maximum supply | 21,000,000 ARV |
-| Founder allocation | 10% (2,100,000 ARV), not yet implemented |
-| Consensus family | Proof of Work |
-| Intended GPU PoW | KAWPOW (not yet implemented or validated) |
+| Initial block reward | 45 ARV (proposed) |
 | Target block interval | 600 seconds |
-| Core language | C++20 |
+| Halving interval | 210,000 blocks |
+| Founder allocation | 10% / 2,100,000 ARV (proposed; not issued) |
+| Implementation language | C++20 |
 
-## Current development scope
+These are design targets, not a deployed monetary system. The consensus rules, emission arithmetic, genesis allocation, and mining implementation must be completed and independently tested before a public testnet or launch.
 
-- P2P message frame with a 1 MiB payload limit and CRC32 corruption check.
-- Local peer endpoint registry (not a peer discovery service).
-- Bounded in-memory mempool container (does not validate transactions).
-- Blocking TCP connect/listen/accept and framed message transport.
-- Initial protocol version, PING, and PONG payload helpers.
-- Loopback TCP integration test and Ubuntu/Windows CI workflow.
+Read the [ARVION tokenomics and supply design](docs/TOKENOMICS.md).
 
-**Important:** this repository does not yet implement authenticated/encrypted peer connections, connection deadlines, peer discovery, block synchronization, production transaction validation, KAWPOW verification/mining, or a secure wallet. Do not expose this prototype to untrusted networks or use it to store or transfer real funds.
+## ARVION and Bitcoin: what is the relationship?
 
-## Build and test
+Bitcoin is the established cryptocurrency that popularized a decentralized Proof-of-Work network and a limited supply. ARVION takes inspiration from those broad design ideas, including a proposed 21-million-unit cap, but it is intended to be a separate blockchain with its own implementation and protocol.
+
+ARVION does not currently offer Bitcoin's network security, liquidity, adoption, infrastructure, or operating history. It should be treated as an early-stage software experiment—not as a Bitcoin replacement or an investment alternative.
+
+See [ARVION vs. Bitcoin](docs/ARVION_VS_BITCOIN.md) for a factual design comparison.
+
+## Development status
+
+The default `main` branch contains early C++20 P2P framing, peer registry, mempool scaffolding, and build/test infrastructure. Newer networking work is being reviewed separately:
+
+- [Latest networking development: v0.10 pull request](https://github.com/amini89/ARVION-Core/pull/6) — TCP peer management and caller-driven heartbeat coordination.
+- [Project roadmap and public-testnet prerequisites](https://github.com/amini89/ARVION-Core/issues/4).
+- [Protocol draft](docs/P2P_PROTOCOL.md).
+- [Changelog](CHANGELOG.md).
+
+The v0.10 pull request is not yet merged into `main`. Features described there are proposed development work until merged and released.
+
+### Implemented in the current codebase
+
+- C++20 and CMake project structure.
+- P2P message framing with network magic, command, payload length, and CRC32 corruption detection.
+- Initial peer endpoint registry and bounded in-memory mempool container.
+- Cross-platform blocking TCP transport and basic protocol message helpers.
+- Ubuntu and Windows GitHub Actions build/test workflow.
+
+### Not implemented yet
+
+- Production Proof-of-Work consensus or KAWPOW verification/mining.
+- Genesis block, complete block validation, chain selection, or reorganization handling.
+- Persistent blockchain storage and network synchronization.
+- Production transaction validation, wallet, or private-key management.
+- Authenticated/encrypted peer networking and public peer discovery.
+- Public testnet, mainnet, exchange listing, or live ARV balances.
+
+## Cryptocurrency mining and income: important facts
+
+People often search for crypto mining, GPU mining, Bitcoin mining profitability, and ways to earn cryptocurrency. ARVION is not currently mineable. KAWPOW is only the intended algorithm; no validated ARVION miner, network difficulty, live block reward, or mining pool exists.
+
+There is therefore no legitimate ARVION mining income or profitability calculation today. GPU ownership does not create ARV rewards, and no one should promise guaranteed returns, presale profits, or a future ARV price.
+
+Read the [mining and earnings FAQ](docs/FAQ.md) before relying on claims about ARVION.
+
+## Build the current prototype
 
 Requirements: CMake 3.20+ and a C++20 compiler.
 
@@ -37,13 +87,19 @@ cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ```
 
-On Windows, CMake links Winsock automatically through the project configuration.
+On Windows, CMake links Winsock through the project configuration.
 
-## Repository layout
+## Get involved
 
-- `include/arvion/` — public interfaces
-- `src/` — implementation
-- `tests/` — automated tests
-- `docs/` — protocol notes and design decisions
+- **Developers:** read [CONTRIBUTING.md](CONTRIBUTING.md) and open a focused issue or pull request.
+- **Protocol reviewers:** review [P2P_PROTOCOL.md](docs/P2P_PROTOCOL.md) and propose changes with rationale and test cases.
+- **New visitors:** start with [What is ARVION?](docs/OVERVIEW.md), [tokenomics](docs/TOKENOMICS.md), and the [FAQ](docs/FAQ.md).
+- **Follow development:** watch the repository and review the public roadmap.
 
-See [CHANGELOG.md](CHANGELOG.md) for the development history and [docs/P2P_PROTOCOL.md](docs/P2P_PROTOCOL.md) for the current wire-format draft.
+## Security and risk notice
+
+This repository is experimental software. It has not received a full independent security audit and must not be exposed to untrusted networks or used to store, send, or receive real funds. Cryptocurrency mining can consume electricity and damage hardware; no mining return is guaranteed. Never share seed phrases or private keys with anyone claiming to represent ARVION.
+
+## License
+
+A repository license must be confirmed and added before downstream users can safely assume reuse permissions.
