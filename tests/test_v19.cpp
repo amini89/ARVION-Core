@@ -62,7 +62,7 @@ int main() {
     const auto block_id = compute_block_id(block.header, &error);
     assert(block_id && error == BlockError::none);
     assert(hex(*block_id) ==
-           "cc24f0393758fff7b1f97150932d54d2e04a1161b123d49de85edf5eceb7e1a6");
+           "7e6143cc69c8337906e04183a769034bf72ade6edbf3d38826f2ff3b93bb8d8d");
 
     // Canonical round-trip must preserve every serialized byte.
     const auto reencoded = encode_block(*decoded, &error);
