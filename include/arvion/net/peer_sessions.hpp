@@ -20,6 +20,7 @@ public:
     [[nodiscard]] bool add(const std::string& endpoint);
     [[nodiscard]] bool remove(const std::string& endpoint);
     [[nodiscard]] bool contains(const std::string& endpoint) const;
+    [[nodiscard]] bool has_pending_ping(const std::string& endpoint) const;
     [[nodiscard]] std::size_t size() const noexcept;
 
     // Starts/replaces the outstanding ping for a known peer.
