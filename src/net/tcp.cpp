@@ -14,8 +14,8 @@
 #include <netdb.h>
 #include <netinet/in.h>
 #include <netinet/tcp.h>
-#include <netinet/tcp.h>
 #include <sys/socket.h>
+#include <sys/time.h>
 #include <unistd.h>
 #endif
 namespace arvion::net {
@@ -65,6 +65,19 @@ void set_options(NativeSocket s){const int yes=1;
  setsockopt(s,IPPROTO_TCP,TCP_NODELAY,&yes,sizeof(yes));
 #endif
 }
+bool set_receive_timeout_native(NativeSocket s,std::chrono::milliseconds timeout) noexcept {
+ if(timeout.count()<=0)return false;
+#ifdef _WIN32
+ if(timeout.count()>static_cast<long long>(0xffffffffULL))return false;
+ const DWORD milliseconds=static_cast<DWORD>(timeout.count());
+ return setsockopt(s,SOL_SOCKET,SO_RCVTIMEO,reinterpret_cast<const char*>(&milliseconds),sizeof(milliseconds))==0;
+#else
+ timeval value{};
+ value.tv_sec=static_cast<time_t>(timeout.count()/1000);
+ value.tv_usec=static_cast<suseconds_t>((timeout.count()%1000)*1000);
+ return setsockopt(s,SOL_SOCKET,SO_RCVTIMEO,&value,sizeof(value))==0;
+#endif
+}
 }
 TcpSocket::TcpSocket(std::intptr_t h)noexcept:handle_(h){}
 TcpSocket::~TcpSocket(){close();}
@@ -83,11 +96,14 @@ std::optional<TcpSocket> TcpSocket::connect(const std::string& host,std::uint16_
 bool TcpSocket::send(const Message& m){if(!is_open())return false;const auto frame=encode_message(m);return frame&&send_all(native(handle_),frame->data(),frame->size());}
 std::optional<Message> TcpSocket::receive(){
  if(!is_open())return std::nullopt;std::array<std::uint8_t,kHeaderSize> h{};
- if(!receive_exact(native(handle_),h.data(),h.size()))return std::nullopt;
- const auto len=payload_length(h);if(len>kMaxPayloadBytes)return std::nullopt;
+ if(!receive_exact(native(handle_),h.data(),h.size())){close();return std::nullopt;}
+ const auto len=payload_length(h);if(len>kMaxPayloadBytes){close();return std::nullopt;}
  std::vector<std::uint8_t> frame(h.begin(),h.end());frame.resize(kHeaderSize+len);
- if(len&&!receive_exact(native(handle_),frame.data()+kHeaderSize,len))return std::nullopt;
- return decode_message(frame);
+ if(len&&!receive_exact(native(handle_),frame.data()+kHeaderSize,len)){close();return std::nullopt;}
+ auto decoded=decode_message(frame);if(!decoded)close();return decoded;
+}
+bool TcpSocket::set_receive_timeout(std::chrono::milliseconds timeout)noexcept{
+ return is_open()&&set_receive_timeout_native(native(handle_),timeout);
 }
 bool TcpSocket::is_open()const noexcept{return handle_!=-1;}
 void TcpSocket::close()noexcept{if(is_open()){close_native(native(handle_));handle_=-1;}}
