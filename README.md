@@ -43,7 +43,7 @@ See [ARVION vs. Bitcoin](docs/ARVION_VS_BITCOIN.md) for a factual design compari
 
 ## Development status
 
-The default `main` branch contains early C++20 P2P framing, peer registry, mempool scaffolding, cross-platform TCP transport, and caller-driven peer heartbeat coordination. The v0.10 networking work has been merged in [pull request #6](https://github.com/amini89/ARVION-Core/pull/6). The v0.11 monetary schedule has been merged in [pull request #9](https://github.com/amini89/ARVION-Core/pull/9). The v0.12 block-header format has been merged. The v0.13 transaction serialization and transaction-ID implementation has been merged. The v0.14 Merkle-tree module has been merged. The v0.15 in-memory UTXO accounting module has been merged. The v0.16 transaction-authorization design is under review.
+The default `main` branch contains early C++20 P2P framing, peer registry, mempool scaffolding, cross-platform TCP transport, and caller-driven peer heartbeat coordination. The v0.10 networking work has been merged in [pull request #6](https://github.com/amini89/ARVION-Core/pull/6). The v0.11 monetary schedule has been merged in [pull request #9](https://github.com/amini89/ARVION-Core/pull/9). The v0.12 block-header format has been merged. The v0.13 transaction serialization and transaction-ID implementation has been merged. The v0.14 Merkle-tree module has been merged. The v0.15 in-memory UTXO accounting module has been merged. The v0.16 transaction-authorization implementation is under review; it is not an activated network consensus rule.
 
 - [Project roadmap and public-testnet prerequisites](https://github.com/amini89/ARVION-Core/issues/4).
 - [Protocol draft](docs/P2P_PROTOCOL.md).
@@ -73,7 +73,7 @@ The default `main` branch contains early C++20 P2P framing, peer registry, mempo
 
 - Production Proof-of-Work consensus or KAWPOW verification/mining.
 - Block identifier hashing, target validation, or difficulty adjustment.
-- Transaction signature/script validation, full consensus-level double-spend checks, and coinbase validation. The v0.16 authorization document is a proposal only; signature verification is not implemented or activated.
+- Per-input v1 secp256k1 ECDSA authorization verification is implemented on the v0.16 review branch; it is not yet integrated into block/mempool admission or activated as network consensus. Full script, coinbase, and block validation remain unimplemented.
 - Genesis block, full block validation, chain selection, or reorganization handling.
 - Persistent blockchain storage and network synchronization.
 - Production transaction validation, wallet, or private-key management.
@@ -90,7 +90,7 @@ Read the [mining and earnings FAQ](docs/FAQ.md) before relying on claims about A
 
 ## Build the current prototype
 
-Requirements: CMake 3.20+, a C++20 compiler, and OpenSSL development libraries on non-Windows platforms. Windows uses the system BCrypt provider.
+Requirements: CMake 3.22+, C and C++20 compilers, and OpenSSL development libraries on non-Windows platforms. The build downloads a SHA256-pinned libsecp256k1 v0.8.0 release archive through CMake FetchContent on first configure. Windows uses the system BCrypt provider for SHA-256.
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
