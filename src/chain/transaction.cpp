@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <limits>
+#include <utility>
 
 #ifdef _WIN32
 #ifndef NOMINMAX
