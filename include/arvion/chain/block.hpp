@@ -24,6 +24,7 @@ enum class BlockError {
     invalid_header,
     empty_transactions,
     too_many_transactions,
+    invalid_transaction,
     transaction_too_large,
     block_too_large,
     malformed_encoding,
