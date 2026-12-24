@@ -23,9 +23,10 @@ ARVION is an independent Proof-of-Work blockchain research project written in C+
 - Bounded in-memory mempool container (does not validate transactions).
 - Blocking TCP connect/listen/accept and framed message transport.
 - Initial protocol version, PING, and PONG payload helpers.
-- Loopback TCP integration test and Ubuntu/Windows CI workflow.
+- Configurable TCP receive timeout; receive failure closes the affected socket.
+- Loopback integration tests and Ubuntu/Windows CI workflow.
 
-**Important:** this repository does not yet implement authenticated/encrypted peer connections, connection deadlines, peer discovery, block synchronization, production transaction validation, KAWPOW verification/mining, or a secure wallet. Do not expose this prototype to untrusted networks or use it to store or transfer real funds.
+**Important:** this repository does not yet implement authenticated/encrypted peer connections, connect/send deadlines, peer discovery, block synchronization, production transaction validation, KAWPOW verification/mining, or a secure wallet. Do not expose this prototype to untrusted networks or use it to store or transfer real funds.
 
 ## Build and test
 
