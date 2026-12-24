@@ -150,7 +150,8 @@ UtxoSet::apply_transaction_accounting_only(const Transaction& transaction,
     if (undo.valid_ || transaction.inputs.empty() || transaction.outputs.empty() ||
         transaction.inputs.size() > kMaximumTransactionElements ||
         transaction.outputs.size() > kMaximumTransactionElements ||
-        transaction.version != kTransactionVersion) {
+        transaction.version != kTransactionVersion ||
+        !encode_transaction(transaction)) {
         set_error(error, UtxoError::invalid_transaction);
         return std::nullopt;
     }
@@ -288,6 +289,7 @@ bool UtxoSet::disconnect_transaction(TransactionUndo& undo, UtxoError* error) {
     if (!undo.valid_ || undo.owner_id_ != owner_id_ ||
         undo.applied_revision_ != current_revision_ ||
         undo.spent_.empty() || undo.created_.empty() ||
+        undo.applied_revision_ == undo.parent_revision_ ||
         !seen_transaction_ids_.contains(undo.transaction_id_)) {
         set_error(error, UtxoError::invalid_undo);
         return false;
@@ -300,6 +302,7 @@ bool UtxoSet::disconnect_transaction(TransactionUndo& undo, UtxoError* error) {
         if (item.second.value > kMaximumMoney ||
             item.second.locking_script.size() > kMaximumScriptSize ||
             !unique_spent.insert(item.first).second ||
+            !known_outpoints_.contains(item.first) ||
             coins_.contains(item.first) ||
             !staged_restore.emplace(item.first, item.second).second) {
             set_error(error, UtxoError::invalid_undo);
