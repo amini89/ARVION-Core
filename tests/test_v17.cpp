@@ -89,7 +89,7 @@ int main() {
     TransactionUndo invalid_undo;
     assert(!invalid_set.apply_transaction(invalid_tx, 200, invalid_undo, &error));
     assert(error == UtxoError::authorization_failed);
-    assert(invalid_set.size() == 2 && !invalid_undo.valid);
+    assert(invalid_set.size() == 2 && !invalid_undo.is_valid());
 
     // An unsupported output template is rejected even with valid input signatures.
     auto bad_output_tx = tx;
@@ -103,7 +103,7 @@ int main() {
     assert(!bad_output_set.apply_transaction(bad_output_tx, 200,
                                               bad_output_undo, &error));
     assert(error == UtxoError::authorization_failed);
-    assert(bad_output_set.size() == 2 && !bad_output_undo.valid);
+    assert(bad_output_set.size() == 2 && !bad_output_undo.is_valid());
 
     // Missing and duplicate inputs are rejected before any state change.
     auto missing_tx = tx;
