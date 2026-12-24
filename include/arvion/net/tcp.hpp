@@ -1,5 +1,6 @@
 #pragma once
 #include "arvion/net/message.hpp"
+#include <chrono>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -16,6 +17,9 @@ public:
     [[nodiscard]] static std::optional<TcpSocket> connect(const std::string& host, std::uint16_t port);
     [[nodiscard]] bool send(const Message& message);
     [[nodiscard]] std::optional<Message> receive();
+    // Applies a finite timeout to future receive operations. A receive timeout
+    // closes the socket because a partially received frame cannot be resumed safely.
+    [[nodiscard]] bool set_receive_timeout(std::chrono::milliseconds timeout) noexcept;
     [[nodiscard]] bool is_open() const noexcept;
     void close() noexcept;
 private:
