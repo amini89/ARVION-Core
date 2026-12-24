@@ -51,8 +51,6 @@ The default `main` branch contains early C++20 P2P framing, peer registry, mempo
 - [Block header format draft](docs/BLOCK_FORMAT.md).
 - [Merkle tree format draft](docs/MERKLE_TREE.md).
 - [UTXO accounting draft](docs/UTXO_ACCOUNTING.md).
-- [Merkle tree format draft](docs/MERKLE_TREE.md).
-- [UTXO accounting draft](docs/UTXO_ACCOUNTING.md).
 - [Transaction format draft](docs/TRANSACTION_FORMAT.md).
 - [Changelog](CHANGELOG.md).
 
