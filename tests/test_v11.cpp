@@ -24,7 +24,7 @@ int main() {
     assert(mining_subsidy_for_blocks(kHalvingInterval) ==
            945'000'000'000'000ULL);
     assert(mining_subsidy_for_blocks(kHalvingInterval + 1) ==
-           947'250'000'000'000ULL);
+           945'002'250'000'000ULL);
 
     // With integer atomic units and round-down halving, the final nonzero
     // era pays one atomic unit per block. The next era has zero subsidy.
