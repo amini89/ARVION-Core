@@ -43,14 +43,14 @@ See [ARVION vs. Bitcoin](docs/ARVION_VS_BITCOIN.md) for a factual design compari
 
 ## Development status
 
-The default `main` branch contains early C++20 P2P framing, peer registry, mempool scaffolding, cross-platform TCP transport, and caller-driven peer heartbeat coordination. The v0.10 networking work has been merged in [pull request #6](https://github.com/amini89/ARVION-Core/pull/6). The v0.11 monetary schedule has been merged in [pull request #9](https://github.com/amini89/ARVION-Core/pull/9). The v0.12 block-header format has been merged. The v0.13 transaction serialization and transaction-ID implementation has been merged. The v0.14 Merkle-tree module has been merged. The v0.15 in-memory UTXO accounting module has been merged. The v0.16 transaction-authorization verifier and pinned libsecp256k1 integration have been merged. The v0.17 signature-validated UTXO entry point is under review.
+The default `main` branch contains early C++20 P2P framing, peer registry, mempool scaffolding, cross-platform TCP transport, and caller-driven peer heartbeat coordination. The v0.10 networking work has been merged in [pull request #6](https://github.com/amini89/ARVION-Core/pull/6). The v0.11 monetary schedule has been merged in [pull request #9](https://github.com/amini89/ARVION-Core/pull/9). The v0.12 block-header format has been merged. The v0.13 transaction serialization and transaction-ID implementation has been merged. The v0.14 Merkle-tree module has been merged. The v0.15 in-memory UTXO accounting module has been merged. The v0.16 transaction-authorization verifier and pinned libsecp256k1 integration have been merged. The v0.17 signature-validated UTXO entry point has been merged. The v0.18 undo-hardening and active-chain transaction-identity work is under review.
 
 - [Project roadmap and public-testnet prerequisites](https://github.com/amini89/ARVION-Core/issues/4).
 - [Protocol draft](docs/P2P_PROTOCOL.md).
 - [Tokenomics and integer issuance rules](docs/TOKENOMICS.md).
 - [Block header format draft](docs/BLOCK_FORMAT.md).
 - [Merkle tree format draft](docs/MERKLE_TREE.md).
-- [UTXO accounting draft](docs/UTXO_ACCOUNTING.md).
+- [UTXO accounting, transaction validation, and undo model](docs/UTXO_ACCOUNTING.md).
 - [Transaction authorization proposal](docs/TRANSACTION_AUTHORIZATION.md).
 - [Transaction format draft](docs/TRANSACTION_FORMAT.md).
 - [Changelog](CHANGELOG.md).
