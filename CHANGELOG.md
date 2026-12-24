@@ -2,6 +2,20 @@
 
 All notable project changes are documented here.
 
+## [0.13.0] - 2026-12-24
+
+### Added
+- Canonical transaction model with bounded input/output vectors and scripts.
+- Deterministic little-endian transaction serialization using shortest-form CompactSize integers.
+- Strict decoder rejecting malformed, non-canonical, oversized, and trailing data.
+- SHA256d transaction identifiers using Windows BCrypt or OpenSSL EVP on non-Windows builds.
+- Deterministic transaction-ID test vector and serialization round-trip tests.
+
+### Limitations
+- Transaction encoding and IDs are not yet integrated with mempool admission, block bodies, Merkle trees, or chain state.
+- Signatures, scripts, UTXO lookup, double-spend prevention, fees, coinbase rules, and monetary validation are not implemented.
+- The format is a draft and is not ready for a public testnet.
+
 ## [0.12.0] - 2026-12-24
 
 ### Added
