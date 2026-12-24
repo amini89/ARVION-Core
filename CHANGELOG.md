@@ -5,7 +5,7 @@ All notable project changes are documented here.
 ## [Unreleased]
 
 ### Design
-- Added a v0.16 transaction-authorization proposal defining a fail-closed secp256k1 signature template and a per-input signature-hash preimage. This is documentation only; no signature verification is implemented or activated.
+- Added a v0.16 transaction-authorization design and an initial verifier for the fixed version-1 secp256k1 ECDSA template. The verifier uses SHA256d, compressed public keys, compact low-S signatures, and a per-input signature preimage. It is not yet integrated into block/mempool admission or activated as network consensus.
 
 ## [0.15.0] - 2026-12-24
 
