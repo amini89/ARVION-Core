@@ -31,6 +31,7 @@ FetchContent_MakeAvailable(secp256k1)
 add_library(arvion_core
     src/consensus/monetary.cpp
     src/chain/block_header.cpp
+    src/chain/block.cpp
     src/chain/transaction.cpp
     src/chain/merkle.cpp
     src/chain/utxo.cpp
