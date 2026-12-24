@@ -50,7 +50,6 @@ The default `main` branch contains early C++20 P2P framing, peer registry, mempo
 - [Tokenomics and integer issuance rules](docs/TOKENOMICS.md).
 - [Block header format draft](docs/BLOCK_FORMAT.md).
 - [Merkle tree format draft](docs/MERKLE_TREE.md).
-- [Merkle tree format draft](docs/MERKLE_TREE.md).
 - [Transaction format draft](docs/TRANSACTION_FORMAT.md).
 - [Changelog](CHANGELOG.md).
 
