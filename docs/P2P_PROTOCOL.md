@@ -1,6 +1,6 @@
-# ARVION P2P protocol — draft v0.7
+# ARVION P2P protocol — draft v0.8
 
-Provisional message envelope, blocking TCP transport, and an in-memory peer heartbeat state tracker. Not production-ready.
+Provisional message envelope, blocking TCP transport, peer heartbeat state, and bounded per-socket I/O timeouts. Not production-ready.
 
 ## Frame layout
 
@@ -26,17 +26,16 @@ Maximum payload: 1 MiB. CRC32 detects accidental corruption only; it is not auth
 
 The `PeerSessions` component maintains at most 64 endpoint sessions in memory. A caller registers an endpoint, records an outstanding ping nonce and send time, and reports a pong. A pong is accepted only when its nonce matches the outstanding ping. Timeout queries use a configurable positive duration (30 seconds by default) and a monotonic clock.
 
-This component deliberately does not own sockets, schedule pings, read network messages, or close timed-out connections. The application/network loop must integrate those operations in a later version.
+## v0.8 socket deadlines
 
-## TCP transport
+`TcpSocket::set_io_timeout(milliseconds)` configures both `SO_RCVTIMEO` and `SO_SNDTIMEO` on an established socket. Accepted values are 1 ms through 24 hours. A timeout causes the corresponding blocking socket operation to fail and the existing send/receive API reports failure (or an empty optional for receive).
 
-The C++ transport supports IPv4/IPv6 address resolution, blocking TCP connect/listen/accept, full-frame send/receive, and move-only socket ownership. Calls can block indefinitely while a remote endpoint is silent.
+These deadlines do not cover DNS lookup, TCP connection establishment, or listener accept. Callers must treat timeout as a transport failure and close/retry the socket according to their policy.
 
 ## Security limitations
 
 - No encryption, peer authentication, identity keys, or authenticated handshake.
-- No socket I/O deadlines or non-blocking I/O.
 - No peer discovery, address gossip, rate limiting, peer scoring, or eclipse/Sybil defenses.
 - No block relay, transaction relay, persistent storage, or chain synchronization.
 - Do not expose this prototype to the public internet or use it for real funds.
-- Before public testnet, add authenticated peer identity, network/chain identifiers, connection limits, bounded socket operations, fuzzing, and adversarial tests.
+- Before public testnet, add authenticated peer identity, network/chain identifiers, connection limits, bounded connect/accept operations, fuzzing, and adversarial tests.
