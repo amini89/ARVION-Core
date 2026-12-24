@@ -1,7 +1,9 @@
 #include "arvion/chain/merkle.hpp"
 
-#include <array>
 #include <algorithm>
+#include <array>
+#include <utility>
+#include <vector>
 
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -18,12 +20,14 @@ namespace {
 
 std::optional<Hash256> sha256d(std::span<const std::uint8_t> bytes) {
     Hash256 first{};
+    Hash256 second{};
 #ifdef _WIN32
     BCRYPT_ALG_HANDLE algorithm = nullptr;
     BCRYPT_HASH_HANDLE hash = nullptr;
     NTSTATUS status = BCryptOpenAlgorithmProvider(
         &algorithm, BCRYPT_SHA256_ALGORITHM, nullptr, 0);
     if (status < 0) return std::nullopt;
+
     status = BCryptCreateHash(algorithm, &hash, nullptr, 0, nullptr, 0, 0);
     if (status >= 0 && !bytes.empty())
         status = BCryptHashData(hash, const_cast<PUCHAR>(bytes.data()),
@@ -32,22 +36,19 @@ std::optional<Hash256> sha256d(std::span<const std::uint8_t> bytes) {
         status = BCryptFinishHash(hash, first.data(),
                                   static_cast<ULONG>(first.size()), 0);
     if (hash != nullptr) BCryptDestroyHash(hash);
-    BCryptCloseAlgorithmProvider(algorithm, 0);
-    if (status < 0) return std::nullopt;
-
     hash = nullptr;
-    status = BCryptCreateHash(algorithm, &hash, nullptr, 0, nullptr, 0, 0);
+
+    if (status >= 0)
+        status = BCryptCreateHash(algorithm, &hash, nullptr, 0, nullptr, 0, 0);
     if (status >= 0)
         status = BCryptHashData(hash, first.data(),
                                 static_cast<ULONG>(first.size()), 0);
-    Hash256 second{};
     if (status >= 0)
         status = BCryptFinishHash(hash, second.data(),
                                   static_cast<ULONG>(second.size()), 0);
     if (hash != nullptr) BCryptDestroyHash(hash);
     BCryptCloseAlgorithmProvider(algorithm, 0);
     if (status < 0) return std::nullopt;
-    return second;
 #else
     auto digest = [](std::span<const std::uint8_t> input,
                      Hash256& output) -> bool {
@@ -61,11 +62,9 @@ std::optional<Hash256> sha256d(std::span<const std::uint8_t> bytes) {
         EVP_MD_CTX_free(context);
         return ok;
     };
-    if (!digest(bytes, first)) return std::nullopt;
-    Hash256 second{};
-    if (!digest(first, second)) return std::nullopt;
-    return second;
+    if (!digest(bytes, first) || !digest(first, second)) return std::nullopt;
 #endif
+    return second;
 }
 
 } // namespace
