@@ -3,9 +3,11 @@
 #include "arvion/chain/transaction.hpp"
 
 #include <cstddef>
+#include <limits>
 #include <cstdint>
 #include <map>
 #include <optional>
+#include <set>
 #include <utility>
 #include <vector>
 
@@ -43,20 +45,36 @@ enum class UtxoError {
     insufficient_input_value,
     duplicate_transaction_output,
     invalid_undo,
-    authorization_failed
+    authorization_failed,
+    duplicate_transaction_id
 };
 
-struct TransactionUndo {
-    Hash256 transaction_id{};
-    std::vector<std::pair<OutPoint, Coin>> spent;
-    std::vector<OutPoint> created;
-    bool valid{false};
+class TransactionUndo {
+public:
+    TransactionUndo() = default;
+    [[nodiscard]] bool is_valid() const noexcept { return valid_; }
+
+private:
+    friend class UtxoSet;
+
+    Hash256 transaction_id_{};
+    std::vector<std::pair<OutPoint, Coin>> spent_;
+    std::vector<OutPoint> created_;
+    std::uint64_t owner_id_{0};
+    std::uint64_t parent_revision_{0};
+    std::uint64_t applied_revision_{0};
+    bool valid_{false};
 };
 
-// Experimental UTXO state. The validated entry point verifies the fixed v1
-// signature template, but coinbase/block consensus and undo hardening remain open.
+// Experimental in-memory UTXO state. Undo records are opaque, set-bound, and
+// revision-ordered. This is not a persistent or complete block-consensus engine.
 class UtxoSet {
 public:
+    UtxoSet();
+    UtxoSet(const UtxoSet&) = delete;
+    UtxoSet& operator=(const UtxoSet&) = delete;
+    UtxoSet(UtxoSet&&) = delete;
+    UtxoSet& operator=(UtxoSet&&) = delete;
     // Trusted chain-initialization/block-connection hook. It does not validate
     // the provenance of the coin; only value range and outpoint uniqueness.
     [[nodiscard]] bool add_coin(const OutPoint& outpoint, const Coin& coin);
@@ -87,7 +105,14 @@ public:
     [[nodiscard]] std::size_t size() const noexcept { return coins_.size(); }
 
 private:
+    [[nodiscard]] bool advance_revision() noexcept;
+
     std::map<OutPoint, Coin> coins_;
+    std::set<Hash256> seen_transaction_ids_;
+    std::set<OutPoint> known_outpoints_;
+    std::uint64_t owner_id_{0};
+    std::uint64_t current_revision_{0};
+    std::uint64_t next_revision_{1};
 };
 
 } // namespace arvion::chain

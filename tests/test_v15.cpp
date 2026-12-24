@@ -38,7 +38,7 @@ int main() {
     assert(set.disconnect_transaction(undo, &error));
     assert(set.size() == 1);
     assert(set.find(funding) != nullptr && set.find(funding)->value == 10'000);
-    assert(!undo.valid);
+    assert(!undo.is_valid());
 
     // Duplicate inputs are rejected without changing state.
     Transaction duplicate;

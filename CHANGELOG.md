@@ -5,6 +5,16 @@ All notable project changes are documented here.
 ## [Unreleased]
 
 ### Added
+- v0.18 opaque, non-aggregate undo records with private contents and UTXO-set ownership binding.
+- Revision-chain checks that permit only reverse-order rollback and reject stale, copied/replayed, cross-set, and post-mutation undo records.
+- Active-chain transaction-ID and historical outpoint tracking, preventing transaction-ID reuse and recreation of spent outputs; disconnect removes entries when rolling back that transaction.
+- UTXO-boundary locking-script size and value checks, plus tests for dependent transaction rollback and replay protection.
+
+### Limitations
+- The UTXO store remains in-memory and single-threaded; `add_coin` is a trusted initialization hook, not a validated block connector.
+- No complete block connector, coinbase reward validation, persistence, crash recovery, or consensus activation is included.
+
+### Added
 - v0.17 UTXO transaction entry point that resolves all inputs first, verifies each signature against the trusted spent coin, validates every output locking template, and only then commits accounting.
 - Atomicity tests for bad signatures on later inputs, missing/duplicate inputs, unsupported outputs, and immature coinbase spends.
 
