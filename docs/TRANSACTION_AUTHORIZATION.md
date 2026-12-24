@@ -1,32 +1,32 @@
 # ARVION transaction authorization — proposal v0.16
 
-**Status: design proposal; not an activated consensus rule.**
+**Status: initial implementation on PR #17; not an activated network consensus rule.**
 
-This document proposes a deliberately small, fail-closed authorization format. It is not implemented and must not be used to accept transactions. The cryptographic dependency, independent review, test vectors, and activation/versioning rules remain prerequisites.
+This document specifies a deliberately small, fail-closed authorization format. An initial verifier exists on this pull request, but it is not integrated into a complete transaction-validation pipeline and must not be treated as a production consensus rule. Independent review, complete mutation/fuzz tests, and activation/versioning rules remain prerequisites.
 
 ## Goals
 
 - Every ordinary input must prove control of the key committed by its referenced UTXO.
 - A signature must commit to every transaction input outpoint and sequence, every output, lock time, the current input index, and the exact spent output amount and locking condition.
 - Encodings must be unique and bounded. Unknown script versions and malformed encodings fail closed.
-- The verifier must use a maintained, audited cryptographic implementation. No custom elliptic-curve or signature code is permitted.
+- The verifier uses a maintained cryptographic implementation. No custom elliptic-curve or signature code is permitted.
 
 ## Proposed cryptographic profile
 
 Candidate profile for review:
 
 - Curve/signature: ECDSA over secp256k1.
-- Library candidate: upstream bitcoin-core/secp256k1 (libsecp256k1), pinned to an immutable commit or verified release checksum before integration.
+- Library: upstream bitcoin-core/secp256k1 (libsecp256k1) v0.8.0, downloaded from the official release archive and pinned in CMake by SHA256 `dd685546f9e717b9adde329acd5a4cd8083d40f710fdb0a603ee5a83f908132b`. The release is upstream-supplied; the archive digest is checked by FetchContent.
 - Public key: exactly 33-byte compressed SEC1 encoding; only valid, non-infinity curve points accepted.
 - Signature: exactly 64-byte compact r || s encoding. Both scalars must be in the valid range; high-S signatures are rejected (not silently normalized).
 - Hash: SHA256d, using the existing platform abstraction only after its test vectors are confirmed.
 - No DER signatures, recovery IDs, sighash flags, alternate curves, or implicit fallback formats in version 1.
 
-The library choice is provisional until the exact immutable dependency, supported compiler/platform matrix, licensing, and reproducible build process are reviewed. Do not fetch a floating branch or unpinned tag in a consensus build.
+The initial implementation uses the pinned release archive. Before consensus activation, verify the release signature/checksum independently, review licensing and compiler support, and make dependency updates explicit and reproducible. Do not fetch a floating branch or unpinned tag in a consensus build.
 
 ## Version-1 locking and unlocking templates
 
-This proposal intentionally defines a fixed template rather than a general-purpose script virtual machine.
+The v1 implementation intentionally defines a fixed template rather than a general-purpose script virtual machine.
 
 - Locking script: exactly 34 bytes: 0x01 || compressed_public_key[33].
 - Unlocking script: exactly 64 bytes: compact ECDSA signature r[32] || s[32].
