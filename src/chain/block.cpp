@@ -6,6 +6,7 @@
 #include <array>
 #include <limits>
 #include <set>
+#include <utility>
 
 namespace arvion::chain {
 namespace {
@@ -144,7 +145,7 @@ encode_block(const Block& block, BlockError* error) {
     for (const auto& transaction : block.transactions) {
         const auto tx_bytes = encode_transaction(transaction);
         if (!tx_bytes) {
-            set_error(error, BlockError::transaction_too_large);
+            set_error(error, BlockError::invalid_transaction);
             return std::nullopt;
         }
         if (tx_bytes->size() > kMaximumTransactionSize) {
@@ -221,9 +222,15 @@ decode_block(std::span<const std::uint8_t> bytes, BlockError* error) {
         TransactionError tx_error = TransactionError::none;
         auto transaction = decode_transaction(tx_bytes, &tx_error);
         if (!transaction) {
-            set_error(error, tx_error == TransactionError::transaction_too_large
-                                 ? BlockError::transaction_too_large
-                                 : BlockError::malformed_encoding);
+            set_error(error,
+                (tx_error == TransactionError::transaction_too_large ||
+                 tx_error == TransactionError::script_too_large)
+                    ? BlockError::transaction_too_large
+                    : (tx_error == TransactionError::malformed_encoding ||
+                       tx_error == TransactionError::trailing_data ||
+                       tx_error == TransactionError::non_canonical_integer)
+                        ? BlockError::malformed_encoding
+                        : BlockError::invalid_transaction);
             return std::nullopt;
         }
         block.transactions.push_back(std::move(*transaction));
@@ -253,6 +260,8 @@ compute_block_id(const BlockHeader& header, BlockError* error) {
 }
 
 BlockError validate_block_merkle(const Block& block) {
+    if (validate_block_header_structure(block.header) != HeaderValidationError::none)
+        return BlockError::invalid_header;
     if (block.transactions.empty()) return BlockError::empty_transactions;
     if (block.transactions.size() > kMaximumBlockTransactions)
         return BlockError::too_many_transactions;
