@@ -69,12 +69,21 @@ std::optional<Hash256> sha256d(std::span<const std::uint8_t> bytes) {
 
 } // namespace
 
-std::optional<Hash256>
+std::optional<MerkleResult>
 compute_merkle_root(std::span<const Hash256> transaction_ids) {
-    if (transaction_ids.empty()) return std::nullopt;
+    if (transaction_ids.empty() ||
+        transaction_ids.size() > kMaximumMerkleLeaves) {
+        return std::nullopt;
+    }
 
     std::vector<Hash256> level(transaction_ids.begin(), transaction_ids.end());
+    bool mutated = false;
     while (level.size() > 1) {
+        // Detect equal siblings in the supplied level before adding the
+        // synthetic duplicate used to make an odd-width level even.
+        for (std::size_t i = 0; i + 1 < level.size(); i += 2) {
+            if (level[i] == level[i + 1]) mutated = true;
+        }
         if ((level.size() & 1U) != 0U) level.push_back(level.back());
 
         std::vector<Hash256> next;
@@ -90,7 +99,7 @@ compute_merkle_root(std::span<const Hash256> transaction_ids) {
         }
         level = std::move(next);
     }
-    return level.front();
+    return MerkleResult{level.front(), mutated};
 }
 
 } // namespace arvion::chain
