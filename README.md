@@ -18,17 +18,18 @@ ARVION is an independent Proof-of-Work blockchain research project written in C+
 
 ## Current development scope
 
-- P2P message frame with a 1 MiB payload limit and CRC32 corruption check.
+- P2P message framing with a 1 MiB payload limit and CRC32 corruption check.
 - Local peer endpoint registry (not a peer discovery service).
 - Bounded in-memory mempool container (does not validate transactions).
 - Blocking TCP connect/listen/accept and framed message transport.
 - Protocol version, PING, and PONG payload helpers.
-- Bounded in-memory peer heartbeat/session tracker: up to 64 endpoint sessions, nonce-matched PONG handling, and timeout detection.
-- Automated tests for message framing, loopback TCP, and peer-session state; Ubuntu/Windows CI.
+- Bounded in-memory peer heartbeat/session tracker (maximum 64 sessions).
+- Configurable per-socket send and receive timeouts, from 1 ms to 24 hours.
+- Automated tests for message framing, loopback TCP, peer sessions, and receive timeout behavior.
 
-The v0.7 peer-session tracker is a state-management component, not a background network service. It does not open sockets, send heartbeat packets automatically, or disconnect TCP connections.
+The v0.8 timeout API bounds socket send/receive calls after a connection exists. DNS resolution, TCP connect, and listener accept still do not have deadlines. Peer heartbeat scheduling and automatic disconnection are not yet integrated.
 
-**Important:** this repository does not yet implement authenticated/encrypted peer connections, socket I/O deadlines, peer discovery, block synchronization, production transaction validation, KAWPOW verification/mining, or a secure wallet. Do not expose this prototype to untrusted networks or use it to store or transfer real funds.
+**Important:** this repository does not yet implement authenticated/encrypted peer connections, peer discovery, block synchronization, production transaction validation, KAWPOW verification/mining, or a secure wallet. Do not expose this prototype to untrusted networks or use it to store or transfer real funds.
 
 ## Build and test
 
