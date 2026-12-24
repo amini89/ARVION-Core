@@ -2,6 +2,18 @@
 
 All notable project changes are documented here.
 
+## [0.7.0] - 2026-12-24
+
+### Added
+- Configurable finite TCP receive timeout on accepted or connected sockets.
+- Deterministic connection close after receive failure/timeout to avoid reusing a partially consumed frame stream.
+- Loopback integration test for silent-peer timeout behavior.
+- CMake project version and test matrix advanced to 0.7.0.
+
+### Limitations
+- Send and connect operations are still blocking and do not have deadlines.
+- No peer discovery, authenticated encryption, peer identity, relay, or chain synchronization.
+
 ## [0.6.0] - 2026-12-24
 
 ### Added
