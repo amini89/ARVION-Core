@@ -1,8 +1,8 @@
-# ARVION UTXO accounting — draft v0.15
+# ARVION UTXO accounting and validated transaction path — draft v0.17
 
-This module is a ledger-accounting primitive, not a complete transaction validator.
+This module contains two distinct entry points. Neither is a complete block-consensus engine.
 
-## Rules implemented
+## Accounting rules
 
 - Outpoints are (raw transaction ID, output index) pairs.
 - Every input must reference an existing unspent output.
@@ -13,8 +13,25 @@ This module is a ledger-accounting primitive, not a complete transaction validat
 - Applying a transaction records spent coins and created outpoints for a future disconnect/reorganization operation.
 - State mutation is staged and uses map node transfers to avoid partial changes from ordinary allocation during commit.
 
+## Validated entry point
+
+The v0.17 UtxoSet::apply_transaction method is the intended path for an ordinary v1 spend:
+
+1. Strictly checks the transaction's canonical structural encoding.
+2. Resolves every input from the local UTXO set, rejecting missing and duplicate outpoints.
+3. Enforces the current coinbase-maturity rule before cryptographic work.
+4. Verifies each input signature against the actual referenced Coin using the v0.16 secp256k1 verifier and the per-input SHA256d signature hash.
+5. Validates every new output's fixed v1 locking template (version byte plus a valid 33-byte compressed secp256k1 public key) and individual monetary range.
+6. Only after every input and output passes does it invoke the low-level accounting commit.
+
+Any failure before the accounting commit leaves the UTXO set and caller-provided undo record unchanged. The method is experimental and has not been independently audited.
+
+## Accounting-only primitive
+
+UtxoSet::apply_transaction_accounting_only deliberately skips signature and script checks. It is retained for isolated accounting tests and trusted internal tooling only. A successful result from this method is not evidence that a transaction is authorized or valid. Do not expose it as a mempool, RPC, peer, or block-admission path.
+
 ## Explicit non-goals
 
-This version does not execute locking/unlocking scripts, verify signatures, interpret lock_time or sequence, validate coinbase transactions/rewards, enforce block-wide duplicate spends, persist state, or perform chain reorganization. The caller must not treat a successful accounting result as proof that a transaction is valid. Full script and consensus validation must run before this module is used to accept network transactions.
+Neither entry point currently interprets lock_time or sequence, validates coinbase creation or block rewards, enforces block-wide duplicate transaction rules, connects complete blocks, persists state, or performs chain selection/reorganization. Undo records remain caller-mutable and are not yet bound to an immutable originating state; see issue #18. Do not use this module for public block acceptance until those gaps are resolved.
 
-The in-memory map is a development implementation. A production node needs a crash-safe transactional database, atomic block connect/disconnect, recovery tests, and resource limits.
+The in-memory map is a development implementation. A production node needs a crash-safe transactional database, atomic block connect/disconnect, recovery tests, fuzzing, resource limits, and independent consensus review.
