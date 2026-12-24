@@ -5,6 +5,15 @@ All notable project changes are documented here.
 ## [Unreleased]
 
 ### Added
+- v0.19 canonical block-body encoding: fixed 96-byte header, canonical CompactSize transaction count, and length-prefixed canonical transaction payloads.
+- SHA256d block ID over the canonical header bytes.
+- Block Merkle commitment validation with duplicate transaction-ID rejection, mutated-tree rejection, and header-root comparison.
+- Fixed block serialization and block-ID test vector plus malformed/non-canonical encoding tests.
+
+### Limitations
+- This is a block data-format layer only. It does not validate coinbase rules, fees, PoW, difficulty, timestamps against chain history, or atomic UTXO block connection.
+
+### Added
 - v0.18 opaque, non-aggregate undo records with private contents and UTXO-set ownership binding.
 - Revision-chain checks that permit only reverse-order rollback and reject stale, copied/replayed, cross-set, and post-mutation undo records.
 - Active-chain transaction-ID and historical outpoint tracking, preventing transaction-ID reuse and recreation of spent outputs; disconnect removes entries when rolling back that transaction.
