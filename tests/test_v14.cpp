@@ -4,12 +4,13 @@
 #include <cassert>
 #include <cstdint>
 #include <iostream>
+#include <vector>
 
 int main() {
     using namespace arvion::chain;
 
     assert(!compute_merkle_root(std::span<const Hash256>{}));
-    std::array<Hash256, kMaximumMerkleLeaves + 1> oversized{};
+    const std::vector<Hash256> oversized(kMaximumMerkleLeaves + 1);
     assert(!compute_merkle_root(oversized));
 
     Hash256 one{}; one.fill(0xA5);
