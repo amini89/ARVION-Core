@@ -16,7 +16,7 @@ Amount mining_subsidy_for_blocks(std::uint64_t block_count) noexcept {
     std::uint64_t remaining = block_count;
 
     for (std::uint64_t era = 0; remaining > 0 && era < 64; ++era) {
-        const Amount subsidy = era >= 64 ? 0 : (kInitialBlockSubsidy >> era);
+        const Amount subsidy = kInitialBlockSubsidy >> era;
         if (subsidy == 0) break;
 
         const auto blocks_in_era = std::min(remaining, kHalvingInterval);
