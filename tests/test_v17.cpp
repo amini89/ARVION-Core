@@ -1,4 +1,5 @@
 #include "arvion/chain/utxo.hpp"
+#include "arvion/chain/authorization.hpp"
 
 #include <secp256k1.h>
 
