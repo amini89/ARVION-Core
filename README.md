@@ -27,11 +27,13 @@ ARVION is an independent Proof-of-Work blockchain research project written in C+
 - Configurable per-socket send and receive timeouts, from 1 ms to 24 hours.
 - Bounded `PeerNetwork` owner for up to 64 established TCP peer sockets.
 - Per-peer send/receive, ordered endpoint listing, removal, and message broadcast.
-- Loopback integration coverage for three simultaneous connected peers.
+- `PeerHeartbeat` coordinator integrating peer sessions with TCP message transport.
+- Caller-driven PING scheduling, matching PONG acknowledgement, and timed-out peer removal.
+- Loopback integration tests for three connected peers and heartbeat timeout handling.
 
-The v0.9 peer manager is a synchronous connection owner. It does not create worker threads, discover peers, authenticate identities, schedule heartbeats, or automatically reconnect. Its receive operation is blocking but bounded by the socket I/O timeout configured when a peer is added.
+The v0.10 heartbeat coordinator is synchronous. The application must call `tick()`, receive messages through `receive_from()`, and pass them to `handle_message()`. It does not create background threads or automatically poll sockets. The PING nonce is a process-local counter, not a cryptographic challenge. The caller must serialize access.
 
-The v0.8 timeout API bounds socket send/receive calls after a connection exists. DNS resolution, TCP connect, and listener accept still do not have deadlines.
+DNS resolution, TCP connect, and listener accept still do not have deadlines.
 
 **Important:** this repository does not yet implement authenticated/encrypted peer connections, peer discovery, block synchronization, production transaction validation, KAWPOW verification/mining, or a secure wallet. Do not expose this prototype to untrusted networks or use it to store or transfer real funds.
 
