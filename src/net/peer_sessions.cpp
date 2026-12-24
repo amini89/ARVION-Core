@@ -29,6 +29,11 @@ bool PeerSessions::contains(const std::string& endpoint) const {
     return sessions_.contains(endpoint);
 }
 
+bool PeerSessions::has_pending_ping(const std::string& endpoint) const {
+    const auto it = sessions_.find(endpoint);
+    return it != sessions_.end() && it->second.pending_nonce.has_value();
+}
+
 std::size_t PeerSessions::size() const noexcept {
     return sessions_.size();
 }
