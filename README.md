@@ -1,14 +1,14 @@
-# ARVION — Open-Source Cryptocurrency & Proof-of-Work Blockchain
+# ARVION Core (ARV) — C++ Proof-of-Work Cryptocurrency Blockchain
 
-ARVION is an experimental, open-source cryptocurrency research project exploring an independent **Proof-of-Work (PoW) blockchain** written in **C++20**. Inspired by Bitcoin's fixed-supply model and decentralized digital payments, ARVION plans GPU mining with KAWPOW. This is a pre-launch prototype: the ARV coin, mining rewards, consensus implementation, and exchange listings do not exist yet, and no income or investment return is promised.
+ARVION Core is an experimental, open-source cryptocurrency research project exploring an independent **Proof-of-Work (PoW) blockchain** written in **C++20**. Inspired by Bitcoin's fixed-supply model and decentralized digital payments, ARVION plans GPU mining with KAWPOW. This is a pre-launch prototype: the ARV coin, mining rewards, consensus implementation, and exchange listings do not exist yet, and no income or investment return is promised.
 
 [![C++ CI](https://github.com/amini89/ARVION-Core/actions/workflows/ci.yml/badge.svg)](https://github.com/amini89/ARVION-Core/actions/workflows/ci.yml)
 
 > **Pre-launch notice:** ARVION is not Bitcoin, is not a Bitcoin fork, and is not currently a mineable or tradable cryptocurrency. Do not send funds to anyone claiming to sell ARV, offer ARV mining, or guarantee ARV income.
 
-## What is ARVION?
+## What is ARVION Core?
 
-ARVION aims to become an independent digital currency network for peer-to-peer payments. Its design research explores familiar cryptocurrency concepts—Proof of Work, a capped coin supply, block rewards, halving, GPU mining, and a peer-to-peer node network—while developing a separate codebase.
+ARVION Core aims to become an independent digital currency network for peer-to-peer payments. Its design research explores familiar cryptocurrency concepts—Proof of Work, a capped coin supply, block rewards, halving, GPU mining, and a peer-to-peer node network—while developing a separate codebase.
 
 The project is open source so developers and cryptocurrency researchers can inspect the code, review protocol decisions, report bugs, and contribute to the roadmap.
 
