@@ -43,12 +43,13 @@ See [ARVION vs. Bitcoin](docs/ARVION_VS_BITCOIN.md) for a factual design compari
 
 ## Development status
 
-The default `main` branch contains early C++20 P2P framing, peer registry, mempool scaffolding, cross-platform TCP transport, and caller-driven peer heartbeat coordination. The v0.10 networking work has been merged in [pull request #6](https://github.com/amini89/ARVION-Core/pull/6). The v0.11 monetary schedule has been merged in [pull request #9](https://github.com/amini89/ARVION-Core/pull/9). The v0.12 block-header format has been merged. The v0.13 transaction serialization and transaction-ID implementation is under review.
+The default `main` branch contains early C++20 P2P framing, peer registry, mempool scaffolding, cross-platform TCP transport, and caller-driven peer heartbeat coordination. The v0.10 networking work has been merged in [pull request #6](https://github.com/amini89/ARVION-Core/pull/6). The v0.11 monetary schedule has been merged in [pull request #9](https://github.com/amini89/ARVION-Core/pull/9). The v0.12 block-header format has been merged. The v0.13 transaction serialization and transaction-ID implementation has been merged. The v0.14 Merkle-tree module is under review.
 
 - [Project roadmap and public-testnet prerequisites](https://github.com/amini89/ARVION-Core/issues/4).
 - [Protocol draft](docs/P2P_PROTOCOL.md).
 - [Tokenomics and integer issuance rules](docs/TOKENOMICS.md).
 - [Block header format draft](docs/BLOCK_FORMAT.md).
+- [Merkle tree format draft](docs/MERKLE_TREE.md).
 - [Transaction format draft](docs/TRANSACTION_FORMAT.md).
 - [Changelog](CHANGELOG.md).
 
@@ -61,7 +62,8 @@ The default `main` branch contains early C++20 P2P framing, peer registry, mempo
 - Peer session tracking and caller-driven PING/PONG heartbeat coordination with timeout removal.
 - Fixed-point ARV subsidy and cumulative issuance helpers; not yet integrated into block validation.
 - Canonical 96-byte block-header serialization and structural checks; not yet connected to block hashing or proof-of-work.
-- Draft transaction serialization, strict decoding, and SHA256d transaction IDs on the v0.13 branch; not yet integrated with the mempool, block bodies, or Merkle tree.
+- Canonical transaction serialization and SHA256d transaction IDs; not yet integrated with UTXO validation or block bodies.
+- Deterministic SHA256d Merkle-root construction with mutation detection; not yet integrated with block validation.
 - Ubuntu and Windows GitHub Actions build/test workflow.
 
 ### Not implemented yet
@@ -69,7 +71,7 @@ The default `main` branch contains early C++20 P2P framing, peer registry, mempo
 - Production Proof-of-Work consensus or KAWPOW verification/mining.
 - Block identifier hashing, target validation, or difficulty adjustment.
 - Transaction signature/script validation, UTXO state, double-spend prevention, fee checks, and coinbase validation.
-- Genesis block, Merkle-tree construction, full block validation, chain selection, or reorganization handling.
+- Genesis block, full block validation, chain selection, or reorganization handling.
 - Persistent blockchain storage and network synchronization.
 - Production transaction validation, wallet, or private-key management.
 - Authenticated/encrypted peer networking and public peer discovery.
