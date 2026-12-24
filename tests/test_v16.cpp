@@ -3,6 +3,7 @@
 #include <secp256k1.h>
 
 #include <array>
+#include <algorithm>
 #include <cassert>
 #include <cstdint>
 #include <iostream>
@@ -44,6 +45,13 @@ int main() {
     AuthorizationError error = AuthorizationError::none;
     const auto digest = compute_signature_hash(tx, 0, spent_coin, &error);
     assert(digest && error == AuthorizationError::none);
+    const Hash256 expected_digest{
+        0x85, 0x79, 0x2C, 0x1D, 0xA1, 0xCB, 0x5B, 0xE4,
+        0x7E, 0x53, 0xF9, 0x73, 0xF6, 0xD6, 0xC5, 0x68,
+        0xDC, 0xAE, 0x4D, 0x97, 0xE9, 0x3C, 0x7D, 0xB3,
+        0x3B, 0x09, 0xAA, 0x9D, 0x26, 0x47, 0x44, 0x62
+    };
+    assert(*digest == expected_digest);
 
     secp256k1_ecdsa_signature signature{};
     assert(secp256k1_ecdsa_sign(context, &signature, digest->data(),
@@ -71,9 +79,41 @@ int main() {
     assert(error == AuthorizationError::invalid_signature);
     tx.outputs[0].value += 1;
 
+    auto changed_sequence = tx;
+    changed_sequence.inputs[0].sequence ^= 1U;
+    assert(!verify_input_authorization(changed_sequence, 0, spent_coin, &error));
+    assert(error == AuthorizationError::invalid_signature);
+
+    auto changed_lock_time = tx;
+    ++changed_lock_time.lock_time;
+    assert(!verify_input_authorization(changed_lock_time, 0, spent_coin, &error));
+    assert(error == AuthorizationError::invalid_signature);
+
     auto wrong_coin = spent_coin;
     wrong_coin.value -= 1;
     assert(!verify_input_authorization(tx, 0, wrong_coin, &error));
+    assert(error == AuthorizationError::invalid_signature);
+
+    // Construct the mathematically equivalent high-S form and require rejection.
+    auto high_s_tx = tx;
+    std::array<std::uint8_t, 64> high_s{};
+    std::copy(compact_signature.begin(), compact_signature.end(), high_s.begin());
+    constexpr std::array<std::uint8_t, 32> curve_order{
+        0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,
+        0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFE,
+        0xBA,0xAE,0xDC,0xE6,0xAF,0x48,0xA0,0x3B,
+        0xBF,0xD2,0x5E,0x8C,0xD0,0x36,0x41,0x41
+    };
+    int borrow = 0;
+    for (int i = 31; i >= 0; --i) {
+        const auto offset = 32U + static_cast<std::size_t>(i);
+        const int value = static_cast<int>(curve_order[static_cast<std::size_t>(i)]) -
+                          static_cast<int>(compact_signature[offset]) - borrow;
+        high_s[offset] = static_cast<std::uint8_t>(value & 0xFF);
+        borrow = value < 0 ? 1 : 0;
+    }
+    high_s_tx.inputs[0].unlocking_script.assign(high_s.begin(), high_s.end());
+    assert(!verify_input_authorization(high_s_tx, 0, spent_coin, &error));
     assert(error == AuthorizationError::invalid_signature);
 
     auto invalid_signature_tx = tx;
