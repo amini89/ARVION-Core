@@ -46,7 +46,7 @@ enum class BlockError {
     invalid_genesis
 };
 
-// Canonical wire format: 96-byte header, CompactSize transaction count,
+// Canonical wire format: 128-byte header, CompactSize transaction count,
 // then repeated CompactSize transaction length + canonical transaction bytes.
 [[nodiscard]] std::optional<std::vector<std::uint8_t>>
 encode_block(const Block& block, BlockError* error = nullptr);
@@ -64,9 +64,16 @@ make_genesis_block(std::span<const std::uint8_t> founder_locking_script,
                    std::uint64_t nonce,
                    BlockError* error = nullptr);
 
-// Block ID is SHA256d of the canonical 96-byte header only.
+// Block ID is SHA256d of the complete canonical 128-byte header.
 [[nodiscard]] std::optional<Hash256>
 compute_block_id(const BlockHeader& header, BlockError* error = nullptr);
+
+// KAWPOW input hash: SHA256d(version | previous hash | Merkle root |
+// timestamp | compact target | height). The 64-bit nonce and 32-byte mix
+// hash are deliberately excluded and supplied separately to the PoW verifier.
+[[nodiscard]] std::optional<Hash256>
+compute_kawpow_header_hash(const BlockHeader& header,
+                           BlockError* error = nullptr);
 
 // Checks unique transaction IDs, rejects mutated Merkle trees, and compares
 // the computed root with the header commitment.

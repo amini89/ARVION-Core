@@ -8,7 +8,7 @@
 int main() {
     using namespace arvion::chain;
 
-    static_assert(kBlockHeaderSize == 96);
+    static_assert(kBlockHeaderSize == 128);
 
     BlockHeader genesis;
     genesis.version = kBlockHeaderVersion;
@@ -17,6 +17,8 @@ int main() {
     genesis.merkle_root[0] = 0xA5;
     genesis.nonce = 0x0102030405060708ULL;
     genesis.compact_target = 0x1D00FFFFU;
+    genesis.mix_hash[0] = 0xCC;
+    genesis.mix_hash[31] = 0xDD;
 
     assert(validate_block_header_structure(genesis) == HeaderValidationError::none);
 
@@ -31,6 +33,7 @@ int main() {
     assert(encoded[84] == 0x08 && encoded[91] == 0x01);
     assert(encoded[92] == 0xFF && encoded[93] == 0xFF);
     assert(encoded[94] == 0x00 && encoded[95] == 0x1D);
+    assert(encoded[96] == 0xCC && encoded[127] == 0xDD);
 
     const auto decoded = decode_block_header(encoded);
     assert(decoded.has_value());
@@ -41,9 +44,10 @@ int main() {
     assert(decoded->merkle_root == genesis.merkle_root);
     assert(decoded->nonce == genesis.nonce);
     assert(decoded->compact_target == genesis.compact_target);
+    assert(decoded->mix_hash == genesis.mix_hash);
 
-    assert(!decode_block_header(std::span<const std::uint8_t>(encoded.data(), 95)));
-    std::array<std::uint8_t, 97> oversized{};
+    assert(!decode_block_header(std::span<const std::uint8_t>(encoded.data(), 127)));
+    std::array<std::uint8_t, 129> oversized{};
     assert(!decode_block_header(oversized));
 
     BlockHeader regular = genesis;

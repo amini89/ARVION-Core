@@ -47,6 +47,7 @@ encode_block_header(const BlockHeader& header) noexcept {
               bytes.begin() + 52);
     write_u64_le(bytes.data() + 84, header.nonce);
     write_u32_le(bytes.data() + 92, header.compact_target);
+    std::copy(header.mix_hash.begin(), header.mix_hash.end(), bytes.begin() + 96);
     return bytes;
 }
 
@@ -64,6 +65,7 @@ decode_block_header(std::span<const std::uint8_t> bytes) noexcept {
                 header.merkle_root.begin());
     header.nonce = read_u64_le(bytes.data() + 84);
     header.compact_target = read_u32_le(bytes.data() + 92);
+    std::copy_n(bytes.begin() + 96, header.mix_hash.size(), header.mix_hash.begin());
     return header;
 }
 
