@@ -121,18 +121,23 @@ bool UtxoSet::add_coin(const OutPoint& outpoint, const Coin& coin) {
         return false;
     }
 
+    if (known_outpoints_.contains(outpoint)) return false;
+
     std::set<Hash256> staged_seen;
+    std::set<OutPoint> staged_known;
     if (!seen_transaction_ids_.contains(outpoint.transaction_id) &&
         !staged_seen.emplace(outpoint.transaction_id).second) {
         return false;
     }
+    if (!staged_known.emplace(outpoint).second) return false;
 
     const auto [it, inserted] = coins_.emplace(outpoint, coin);
     (void)it;
     if (!inserted) return false;
 
-    // Node transfer is allocation-free after the coin insertion succeeds.
+    // Node transfers are allocation-free after the coin insertion succeeds.
     seen_transaction_ids_.merge(staged_seen);
+    known_outpoints_.merge(staged_known);
     return advance_revision();
 }
 
@@ -236,9 +241,17 @@ UtxoSet::apply_transaction_accounting_only(const Transaction& transaction,
     // Prepare the undo record before mutating live state. Map node transfers
     // avoid allocating during the commit/rollback phase.
     std::set<Hash256> staged_seen;
+    std::set<OutPoint> staged_known;
     if (!staged_seen.emplace(*txid).second) {
         set_error(error, UtxoError::duplicate_transaction_id);
         return std::nullopt;
+    }
+    for (const auto& outpoint : created) {
+        if (known_outpoints_.contains(outpoint) ||
+            !staged_known.emplace(outpoint).second) {
+            set_error(error, UtxoError::duplicate_transaction_output);
+            return std::nullopt;
+        }
     }
 
     TransactionUndo prepared;
@@ -264,6 +277,7 @@ UtxoSet::apply_transaction_accounting_only(const Transaction& transaction,
     }
     coins_.merge(staged_outputs);
     seen_transaction_ids_.merge(staged_seen);
+    known_outpoints_.merge(staged_known);
     current_revision_ = next_revision_++;
     undo = std::move(prepared);
     return input_total - output_total;
@@ -299,6 +313,7 @@ bool UtxoSet::disconnect_transaction(TransactionUndo& undo, UtxoError* error) {
             outpoint.output_index != i ||
             !unique_created.insert(outpoint).second ||
             unique_spent.contains(outpoint) ||
+            !known_outpoints_.contains(outpoint) ||
             !coins_.contains(outpoint)) {
             set_error(error, UtxoError::invalid_undo);
             return false;
@@ -318,6 +333,7 @@ bool UtxoSet::disconnect_transaction(TransactionUndo& undo, UtxoError* error) {
 
     coins_.merge(staged_restore);
     seen_transaction_ids_.erase(undo.transaction_id_);
+    for (const auto& outpoint : undo.created_) known_outpoints_.erase(outpoint);
     current_revision_ = undo.parent_revision_;
     undo = TransactionUndo{};
     return true;
