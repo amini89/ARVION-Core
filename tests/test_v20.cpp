@@ -78,7 +78,8 @@ int main() {
 
     const auto commitment = coinbase_height_commitment(1);
     assert(commitment.size() == 8);
-    for (const auto byte : commitment) assert(byte == 0);
+    assert(commitment[0] == 1);
+    for (std::size_t i = 1; i < commitment.size(); ++i) assert(commitment[i] == 0);
 
     Block block = make_valid_block(locking_script);
     assert(is_coinbase_transaction(block.transactions.front()));
