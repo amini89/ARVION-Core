@@ -43,7 +43,7 @@ See [ARVION vs. Bitcoin](docs/ARVION_VS_BITCOIN.md) for a factual design compari
 
 ## Development status
 
-The default `main` branch contains early C++20 P2P framing, peer registry, mempool scaffolding, cross-platform TCP transport, and caller-driven peer heartbeat coordination. The v0.10 networking work has been merged in [pull request #6](https://github.com/amini89/ARVION-Core/pull/6). The v0.11 monetary schedule has been merged in [pull request #9](https://github.com/amini89/ARVION-Core/pull/9). The v0.12 block-header format has been merged. The v0.13 transaction serialization and transaction-ID implementation is under review.
+The default `main` branch contains early C++20 P2P framing, peer registry, mempool scaffolding, cross-platform TCP transport, and caller-driven peer heartbeat coordination. The v0.10 networking work has been merged in [pull request #6](https://github.com/amini89/ARVION-Core/pull/6). The v0.11 monetary schedule has been merged in [pull request #9](https://github.com/amini89/ARVION-Core/pull/9). The v0.12 block-header format has been merged. The v0.13 transaction serialization and transaction-ID implementation has been merged. The v0.14 Merkle-tree module is under review.
 
 - [Project roadmap and public-testnet prerequisites](https://github.com/amini89/ARVION-Core/issues/4).
 - [Protocol draft](docs/P2P_PROTOCOL.md).
@@ -64,7 +64,6 @@ The default `main` branch contains early C++20 P2P framing, peer registry, mempo
 - Canonical 96-byte block-header serialization and structural checks; not yet connected to block hashing or proof-of-work.
 - Canonical transaction serialization and SHA256d transaction IDs; not yet integrated with UTXO validation or block bodies.
 - Deterministic SHA256d Merkle-root construction; not yet integrated with block validation.
-- Draft transaction serialization, strict decoding, and SHA256d transaction IDs on the v0.13 branch; not yet integrated with the mempool, block bodies, or Merkle tree.
 - Ubuntu and Windows GitHub Actions build/test workflow.
 
 ### Not implemented yet
