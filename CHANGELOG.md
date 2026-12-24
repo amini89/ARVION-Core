@@ -2,6 +2,20 @@
 
 All notable project changes are documented here.
 
+## [0.11.0] - 2026-12-24
+
+### Added
+- Fixed-point ARV monetary constants using 100,000,000 atomic units per ARV.
+- Deterministic block subsidy calculation for zero-based heights.
+- 210,000-block halving schedule with integer round-down behavior.
+- Cumulative mining issuance and proposed supply accounting helpers.
+- Boundary and maximum-issuance tests, including the 0.021 ARV unissued rounding remainder.
+
+### Limitations
+- Monetary helpers are not yet connected to block validation or a chain state.
+- Founder allocation is an accounting parameter only; no genesis block or coin distribution exists.
+- Consensus parameters remain a draft and require independent review before testnet use.
+
 ## [0.10.0] - 2026-12-24
 
 ### Added
